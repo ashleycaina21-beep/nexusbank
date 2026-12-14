@@ -1,0 +1,647 @@
+
+/* =====================================================
+   NEXUSBANK — GLOBAL DESIGN SYSTEM
+   Professional Financial Platform
+   Body Font: DM Sans
+   Display Font: Playfair Display
+===================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap');
+
+/* =====================================================
+   1. GLOBAL VARIABLES
+===================================================== */
+
+:root {
+  /* Typography */
+  --font-primary: 'DM Sans', sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+
+  /* Brand colors */
+  --color-primary: #1A312C;
+  --color-primary-light: #285747;
+  --color-secondary: #428475;
+  --color-accent: #89D7B7;
+
+  /* Backgrounds */
+  --color-background: #F6F8F5;
+  --color-surface: #FFFFFF;
+  --color-surface-soft: #EFF5F0;
+
+  /* Text */
+  --color-text: #26332F;
+  --color-muted: #66736D;
+  --color-light-text: #98A39C;
+
+  /* Status colors */
+  --color-success: #166534;
+  --color-pending: #92400E;
+  --color-error: #B42318;
+  --color-info: #1D4ED8;
+
+  /* Typography scale */
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 14px;
+  --text-md: 15px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+
+  /* Layout */
+  --sidebar-width: 220px;
+  --header-height: 76px;
+
+  /* Borders and shadows */
+  --border-color: #E5EBE7;
+  --shadow-soft: 0 4px 16px rgba(26, 49, 44, 0.05);
+  --shadow-card: 0 8px 24px rgba(26, 49, 44, 0.06);
+
+  /* Rounded corners */
+  --radius-sm: 7px;
+  --radius-md: 11px;
+  --radius-lg: 16px;
+}
+
+/* =====================================================
+   2. GLOBAL RESET
+===================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
+  font-family: var(--font-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: var(--font-primary);
+  font-size: var(--text-base);
+  font-weight: 400;
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+body.auth-static-page,
+body.auth-static-page #__nuxt {
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#__nuxt {
+  min-height: 100vh;
+  font-family: var(--font-primary);
+}
+
+/* =====================================================
+   3. GLOBAL TYPOGRAPHY
+===================================================== */
+
+body,
+button,
+input,
+textarea,
+select,
+option,
+table,
+th,
+td {
+  font-family: var(--font-primary);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  color: var(--color-text);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: 32px;
+  letter-spacing: -0.8px;
+}
+
+h2 {
+  font-size: 25px;
+  letter-spacing: -0.5px;
+}
+
+h3 {
+  font-size: 19px;
+}
+
+h4 {
+  font-size: 16px;
+}
+
+p {
+  line-height: 1.7;
+}
+
+small {
+  font-size: var(--text-xs);
+}
+
+/* =====================================================
+   4. APPLICATION LAYOUT
+===================================================== */
+
+.app-shell,
+.main-area,
+.page-content {
+  font-family: var(--font-primary);
+}
+
+.app-shell {
+  background: var(--color-background);
+}
+
+.page-content {
+  color: var(--color-text);
+}
+
+/* =====================================================
+   5. SIDEBAR NAVIGATION
+===================================================== */
+
+.sidebar,
+.sidebar *,
+.app-sidebar,
+.app-sidebar *,
+.sidebar-nav,
+.sidebar-nav * {
+  font-family: var(--font-primary);
+}
+
+.sidebar a,
+.app-sidebar a {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.nav-heading {
+  font-family: var(--font-primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* =====================================================
+   6. TOP HEADER / HEADBAR
+===================================================== */
+
+.app-header,
+.app-header *,
+.header-right,
+.header-left,
+.header-profile,
+.header-context {
+  font-family: var(--font-primary);
+}
+
+.context-label {
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.context-title {
+  font-family: var(--font-primary);
+  font-weight: 700;
+}
+
+.context-date {
+  font-size: 11px;
+}
+
+.profile-text strong {
+  font-weight: 700;
+}
+
+/* =====================================================
+   7. BUTTONS
+===================================================== */
+
+button,
+.btn,
+.primary-button,
+.secondary-button,
+button a {
+  font-family: var(--font-primary);
+  font-weight: 600;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* =====================================================
+   8. FORMS
+===================================================== */
+
+input,
+textarea,
+select,
+option {
+  font-family: var(--font-primary);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+input::placeholder,
+textarea::placeholder {
+  font-family: var(--font-primary);
+  color: var(--color-light-text);
+}
+
+label {
+  font-family: var(--font-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* =====================================================
+   9. TABLES AND FINANCIAL RECORDS
+===================================================== */
+
+table,
+table th,
+table td {
+  font-family: var(--font-primary);
+}
+
+th {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+td {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* Financial numbers */
+
+.wallet-balance,
+.balance-amount,
+.currency-value,
+.financial-amount,
+.activity-amount,
+.amount,
+.price,
+.money,
+.stat-value {
+  font-family: var(--font-primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+/* =====================================================
+   10. CARDS AND DASHBOARDS
+===================================================== */
+
+.card,
+.dashboard-card,
+.summary-card,
+.stat-card,
+.activity-card {
+  font-family: var(--font-primary);
+}
+
+.card h1,
+.card h2,
+.card h3,
+.dashboard-card h1,
+.dashboard-card h2,
+.dashboard-card h3,
+.summary-card h1,
+.summary-card h2,
+.summary-card h3 {
+  font-family: var(--font-display);
+}
+
+/* =====================================================
+   11. LANDING / WELCOME PAGE
+===================================================== */
+
+.landing-page {
+  font-family: var(--font-primary);
+}
+
+.landing-page h1,
+.landing-page h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+.landing-page h3,
+.landing-page p,
+.landing-page a,
+.landing-page button {
+  font-family: var(--font-primary);
+}
+
+/* =====================================================
+   12. AUTHENTICATION PAGES
+===================================================== */
+
+.auth-page,
+.login-page,
+.register-page,
+.forgot-password-page {
+  font-family: var(--font-primary);
+}
+
+.auth-page h1,
+.auth-page h2,
+.login-page h1,
+.register-page h1,
+.forgot-password-page h1 {
+  font-family: var(--font-display);
+}
+
+/* =====================================================
+   13. FOOTERS
+===================================================== */
+
+.landing-footer,
+.footer-inner,
+.footer-copyright {
+  font-family: var(--font-primary);
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+/* =====================================================
+   14. LINKS
+===================================================== */
+
+a {
+  transition: color 0.2s ease;
+}
+
+/* =====================================================
+   15. ACCESSIBILITY
+===================================================== */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 3px;
+}
+
+/* =====================================================
+   16. RESPONSIVE TYPOGRAPHY
+===================================================== */
+
+@media (max-width: 760px) {
+  :root {
+    --text-base: 13px;
+  }
+
+  h1 {
+    font-size: 26px;
+  }
+
+  h2 {
+    font-size: 21px;
+  }
+
+  h3 {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* =====================================================
+   17. SMALL-SCREEN MOBILE SAFEGUARDS
+   ===================================================== */
+
+@media (max-width: 480px) {
+  html,
+  body,
+  #__nuxt {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    max-width: 100%;
+  }
+
+  .page-content {
+    min-width: 0;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .heading-actions {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .heading-actions > * {
+    flex: 1 1 135px;
+  }
+
+  .summary-grid,
+  .overview-grid,
+  .analytics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .table-wrap,
+  .table-responsive {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    min-width: 560px;
+  }
+
+  .modal-backdrop {
+    padding: 10px;
+  }
+
+  .add-modal {
+    width: 100%;
+    max-height: 90dvh;
+    overflow: auto;
+    padding: 18px 14px;
+  }
+}
+
+
+/* Consistent NexusBank brand mark across member and admin screens. */
+.brand-logo, .brand-mark, .footer-logo {
+  background-color: #89d7b7 !important;
+  color: #19352e !important;
+}
+
+/* Consistent group workspace page heading scale. */
+.group-wallet-page .page-heading h1,
+.contributions-page .page-header h1,
+.withdrawal-page .page-heading h1,
+.transactions-page .page-header h1,
+.analytics-page .page-header h1 {
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+}
+
+
+/* =====================================================
+   NEXUSBANK UI CONSISTENCY PASS — DEC 12, 2026
+===================================================== */
+:root {
+  --nb-primary: #19352e;
+  --nb-primary-hover: #285747;
+  --nb-accent: #89d7b7;
+  --nb-border: #e1e9e4;
+  --nb-card-shadow: 0 8px 24px rgba(25, 53, 46, .055);
+}
+
+/* Consistent button language across member and administrator pages. */
+.primary-button,
+button.primary-button,
+a.primary-button,
+.btn-primary {
+  background: var(--nb-primary) !important;
+  border-color: var(--nb-primary) !important;
+  color: #fff !important;
+}
+.primary-button:hover:not(:disabled),
+button.primary-button:hover:not(:disabled),
+a.primary-button:hover,
+.btn-primary:hover:not(:disabled) {
+  background: var(--nb-primary-hover) !important;
+  border-color: var(--nb-primary-hover) !important;
+}
+.secondary-button,
+button.secondary-button,
+a.secondary-button {
+  background: #edf4ef;
+  border: 1px solid #d7e4dc;
+  color: var(--nb-primary);
+}
+.secondary-button:hover:not(:disabled),
+button.secondary-button:hover:not(:disabled),
+a.secondary-button:hover {
+  background: #e1eee6;
+  border-color: #b9d4c5;
+}
+.danger-button,
+button.danger-button,
+.btn-danger {
+  background: #b42318;
+  border-color: #b42318;
+  color: #fff;
+}
+
+/* More deliberate card hierarchy and consistent elevation. */
+.summary-card,
+.overview-card,
+.stat-card,
+.content-card,
+.dashboard-card,
+.group-selector-card,
+.balance-card,
+.analytics-card {
+  border-color: var(--nb-border);
+  box-shadow: var(--nb-card-shadow);
+}
+.summary-card,
+.overview-card,
+.stat-card,
+.content-card,
+.dashboard-card,
+.group-selector-card {
+  border-radius: 14px;
+}
+.summary-card,
+.overview-card,
+.stat-card {
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.summary-card:hover,
+.overview-card:hover,
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(25, 53, 46, .085);
+}
+
+/* Search fields receive a subtle Lucide-style magnifier cue. */
+input[type="search"] {
+  padding-left: 38px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23839189' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 12px center;
+  background-size: 16px 16px;
+}
+input[type="search"]::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+/* Keep native select chevrons comfortably inset from the right edge. */
+select,
+.form-select,
+.filter-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2366736D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+}
+
+/* Shared page header rhythm for group workspace pages. */
+.group-navigation {
+  margin-top: 18px;
+  margin-bottom: 22px;
+}
