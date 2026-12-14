@@ -20,6 +20,7 @@ export interface Group {
   owner: string
   ownerId: number | null
   memberIds: number[]
+  adminIds?: number[]
   invitationCode: string
   balance: number
   openingBalance?: number
@@ -211,6 +212,10 @@ export const useGroups = () => {
 
   function isGroupMember(group: Group, userId: number) {
     return group.ownerId === userId || group.memberIds.includes(userId)
+  }
+
+  function isGroupAdmin(group: Group, userId: number) {
+    return group.ownerId === userId || Boolean(group.adminIds?.includes(userId))
   }
 
   function getUserGroups(userId: number) {
@@ -668,6 +673,7 @@ export const useGroups = () => {
     joinRequests,
     isGroupOwner,
     isGroupMember,
+    isGroupAdmin,
     getUserGroups,
     getUserGroupsIncludingClosed,
     getGroupById,

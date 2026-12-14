@@ -2,6 +2,10 @@
 <script setup lang="ts">
 import { ref, computed, onBeforeUnmount, onMounted } from 'vue'
 import type { Group, ContributionFrequency } from '~/composables/useGroups'
+import { useGroups } from '~/composables/useGroups'
+import { useAuth } from '~/composables/useAuth'
+import { useGroupWorkspace } from '~/composables/useGroupWorkspace'
+import { useContributions } from '~/composables/useContributions'
 
 const route = useRoute()
 const {

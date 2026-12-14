@@ -2,6 +2,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import GroupNavigation from '~/components/groups/GroupNavigation.vue'
+import { useGroups } from '~/composables/useGroups'
+import { useAuth } from '~/composables/useAuth'
+import { useToast } from '~/composables/useToast'
+import { useContributions } from '~/composables/useContributions'
+import { useGroupWorkspace } from '~/composables/useGroupWorkspace'
 
 const route = useRoute()
 
@@ -9,6 +14,7 @@ const {
   groups,
   joinRequests,
   isGroupOwner: checkGroupOwner,
+  isGroupAdmin: checkGroupAdmin,
   isGroupMember: checkGroupMember,
   getPendingJoinRequests,
   approveJoinRequest,
@@ -16,8 +22,9 @@ const {
 } = useGroups()
 
 const { currentUser } = useAuth()
+const toast = useToast()
 const { contributionData, getOrCreateGroupData } = useContributions()
-const { availableUsers, addMembers } = useGroupWorkspace()
+const { availableUsers, addMembers, removeMember, promoteMember } = useGroupWorkspace()
 const requestUrl = useRequestURL()
 
 const groupId = computed(() => Number(route.params.id))
@@ -48,6 +55,14 @@ const isGroupOwner = computed(() =>
     group.value &&
     currentUser.value &&
     checkGroupOwner(group.value, currentUser.value.id)
+  )
+)
+
+const isGroupAdmin = computed(() =>
+  Boolean(
+    group.value &&
+    currentUser.value &&
+    checkGroupAdmin(group.value, currentUser.value.id)
   )
 )
 
@@ -82,6 +97,7 @@ const addMemberSearch = ref('')
 const selectedUserIds = ref<number[]>([])
 const showAddMemberModal = ref(false)
 const failedQrCode = ref('')
+const memberAction = ref<{ type: 'remove' | 'promote'; member: any } | null>(null)
 
 const message = ref('')
 const messageType = ref<'success' | 'error'>('success')
@@ -163,6 +179,9 @@ function showMessage(
 ) {
   message.value = text
   messageType.value = type
+  type === 'error'
+    ? toast.error('Group management', text)
+    : toast.success('Group management', text)
 }
 
 function getInitials(name: string) {
@@ -177,7 +196,43 @@ function getInitials(name: string) {
 function getMemberRole(memberId: number) {
   return group.value?.ownerId === memberId
     ? 'Owner'
-    : 'Member'
+    : group.value?.adminIds?.includes(memberId)
+      ? 'Administrator'
+      : 'Member'
+}
+
+function openMemberAction(type: 'remove' | 'promote', member: any) {
+  if (type === 'promote' && !isGroupOwner.value) {
+    showMessage('Only the Group Owner can assign the Group Administrator role.', 'error')
+    return
+  }
+  if (type === 'remove' && !isGroupOwner.value && !isGroupAdmin.value) {
+    showMessage('Only the Group Owner or Group Administrator can remove members.', 'error')
+    return
+  }
+  memberAction.value = { type, member }
+}
+
+function confirmMemberAction() {
+  if (!group.value || !memberAction.value) return
+  const { type, member } = memberAction.value
+
+  if (type === 'remove') {
+    if (!removeMember(group.value.id, member.id)) {
+      showMessage('Unable to remove this member.', 'error')
+      memberAction.value = null
+      return
+    }
+    showMessage(`${member.name} was removed. Historical transactions and contributions remain available.`)
+  } else {
+    if (!promoteMember(group.value.id, member.id)) {
+      showMessage('Unable to assign this administrator role.', 'error')
+      memberAction.value = null
+      return
+    }
+    showMessage(`${member.name} is now a Group Administrator.`)
+  }
+  memberAction.value = null
 }
 
 function formatCurrency(amount: number) {
@@ -194,8 +249,8 @@ function clearFilters() {
 }
 
 function openAddMemberModal() {
-  if (!isGroupOwner.value) {
-    showMessage('Only the Group Owner can add members.', 'error')
+  if (!isGroupOwner.value && !isGroupAdmin.value) {
+    showMessage('Only the Group Owner or Group Administrator can add members.', 'error')
     return
   }
 
@@ -217,8 +272,8 @@ function toggleSelectedUser(userId: number) {
 }
 
 function submitAddedMembers() {
-  if (!group.value || !isGroupOwner.value) {
-    showMessage('Only the Group Owner can add members.', 'error')
+  if (!group.value || (!isGroupOwner.value && !isGroupAdmin.value)) {
+    showMessage('Only the Group Owner or Group Administrator can add members.', 'error')
     return
   }
 
@@ -416,11 +471,11 @@ function rejectRequest(requestId: number) {
 
       <div class="page-heading-actions">
         <span class="role-badge">
-          {{ isGroupOwner ? 'Group Owner' : 'Group Member' }}
+          {{ isGroupOwner ? 'Group Owner' : isGroupAdmin ? 'Group Administrator' : 'Group Member' }}
         </span>
 
         <button
-          v-if="isGroupOwner && group.status !== 'Closed'"
+          v-if="(isGroupOwner || isGroupAdmin) && group.status !== 'Closed'"
           type="button"
           class="add-member-button"
           @click="openAddMemberModal"
@@ -697,6 +752,7 @@ function rejectRequest(requestId: number) {
               <th>ROLE</th>
               <th>CONTRIBUTION</th>
               <th>PAYMENT STATUS</th>
+              <th v-if="(isGroupOwner || isGroupAdmin) && group.status !== 'Closed'">ACTIONS</th>
             </tr>
           </thead>
 
@@ -740,6 +796,20 @@ function rejectRequest(requestId: number) {
                 >
                   {{ member.status }}
                 </span>
+              </td>
+              <td v-if="(isGroupOwner || isGroupAdmin) && group.status !== 'Closed'">
+                <div v-if="member.id !== group.ownerId" class="member-actions">
+                  <button
+                    v-if="isGroupOwner && !group.adminIds?.includes(member.id)"
+                    type="button"
+                    @click="openMemberAction('promote', member)"
+                  >
+                    Make Admin
+                  </button>
+                  <button type="button" class="remove-action" @click="openMemberAction('remove', member)">
+                    Remove
+                  </button>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -906,6 +976,36 @@ function rejectRequest(requestId: number) {
       </div>
     </Teleport>
 
+    <Teleport to="body">
+      <div
+        v-if="memberAction"
+        class="modal-backdrop"
+        @click.self="memberAction = null"
+      >
+        <section class="add-member-modal member-action-modal" role="dialog" aria-modal="true">
+          <span class="eyebrow">CONFIRM GROUP ACTION</span>
+          <h2>{{ memberAction.type === 'remove' ? 'Remove member?' : 'Assign Group Administrator?' }}</h2>
+          <p class="modal-description">
+            {{ memberAction.type === 'remove'
+              ? `${memberAction.member.name} will lose access to this group. Historical contributions and transactions will be preserved.`
+              : `${memberAction.member.name} will receive member-management, contribution, and group activity authority for this group.` }}
+          </p>
+          <div class="modal-footer">
+            <span></span>
+            <div class="modal-actions">
+              <button type="button" class="modal-cancel-button" @click="memberAction = null">Cancel</button>
+              <button
+                type="button"
+                :class="memberAction.type === 'remove' ? 'modal-remove-button' : 'modal-submit-button'"
+                @click="confirmMemberAction"
+              >
+                {{ memberAction.type === 'remove' ? 'Remove Member' : 'Assign Administrator' }}
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </Teleport>
   </main>
 
   <!-- ACCESS DENIED -->
@@ -926,6 +1026,7 @@ function rejectRequest(requestId: number) {
 </template>
 
 <style scoped>
+.member-actions{display:flex;gap:6px}.member-actions button{min-height:32px;padding:0 8px;border:1px solid #dce7e1;border-radius:7px;background:#fff;color:#438d75;font-size:9px;font-weight:800}.member-actions .remove-action{border-color:#f0c8c4;color:#b42318}.member-action-modal{max-width:430px}.modal-remove-button{min-height:38px;padding:0 12px;border:1px solid #b42318;border-radius:8px;background:#b42318;color:#fff;font-weight:800}
 .members-page {
   width: 100%;
   color: #263a33;

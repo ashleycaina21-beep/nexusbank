@@ -72,10 +72,6 @@ function handleSubmit() {
 
       </div>
 
-      <footer class="welcome-footer">
-        Educational demo · Caraga State University
-      </footer>
-
     </section>
 
     <!-- RIGHT FORM PANEL -->
@@ -287,11 +283,6 @@ function handleSubmit() {
   margin-top: 30px;
   color: #b8d7c9;
   font-size: 12px;
-}
-
-.welcome-footer {
-  color: #9db4aa;
-  font-size: 11px;
 }
 
 /* ========================================

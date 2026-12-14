@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import AppButton from '~/components/buttons/AppButton.vue'
 import SummaryCard from '~/components/dashboard/SummaryCard.vue'
+import { useToast } from '~/composables/useToast'
 import {
   useAdminUsers,
   type AdminUser
@@ -25,6 +26,8 @@ const {
 const searchQuery = ref('')
 const selectedStatus = ref('All statuses')
 const selectedUser = ref<AdminUser | null>(null)
+const statusConfirmationUser = ref<AdminUser | null>(null)
+const toast = useToast()
 const feedbackMessage = ref('')
 const feedbackType = ref<'success' | 'error'>('success')
 
@@ -61,15 +64,15 @@ function closeModal() {
 }
 
 function updateUserStatus(user: AdminUser) {
+  statusConfirmationUser.value = user
+}
+
+function confirmUserStatusChange() {
+  const user = statusConfirmationUser.value
+  if (!user) return
+
   const isActive = user.status === 'Active'
-
-  const confirmed = window.confirm(
-    isActive
-      ? `Are you sure you want to suspend ${user.name}?`
-      : `Are you sure you want to reactivate ${user.name}?`
-  )
-
-  if (!confirmed) return
+  statusConfirmationUser.value = null
 
   const success = isActive
     ? suspendUser(user.id)
@@ -81,6 +84,10 @@ function updateUserStatus(user: AdminUser) {
     } successfully.`
 
     feedbackType.value = 'success'
+    toast.success(
+      isActive ? 'Account suspended' : 'Account reactivated',
+      `${user.name}'s demo account status was updated.`
+    )
 
     if (selectedUser.value) {
       selectedUser.value = { ...user }
@@ -88,6 +95,7 @@ function updateUserStatus(user: AdminUser) {
   } else {
     feedbackMessage.value = 'Unable to update this account.'
     feedbackType.value = 'error'
+    toast.error('Status update failed', 'Unable to update this account.')
   }
 }
 
@@ -386,6 +394,32 @@ function exportUsers() {
           >
             {{ selectedUser.status === 'Active' ? 'Suspend Account' : 'Reactivate Account' }}
           </AppButton>
+        </div>
+      </div>
+
+      <div
+        v-if="statusConfirmationUser"
+        class="modal-overlay"
+        @click.self="statusConfirmationUser = null"
+      >
+        <div class="user-modal" role="dialog" aria-modal="true">
+          <p class="eyebrow">CONFIRM ACCOUNT ACTION</p>
+          <h2>
+            {{ statusConfirmationUser.status === 'Active' ? 'Suspend' : 'Reactivate' }}
+            {{ statusConfirmationUser.name }}?
+          </h2>
+          <p class="page-description">
+            This changes the demonstration account status immediately and records an audit entry.
+          </p>
+          <div class="modal-actions">
+            <AppButton variant="outline" @click="statusConfirmationUser = null">Cancel</AppButton>
+            <AppButton
+              :variant="statusConfirmationUser.status === 'Active' ? 'danger' : 'success'"
+              @click="confirmUserStatusChange"
+            >
+              {{ statusConfirmationUser.status === 'Active' ? 'Suspend Account' : 'Reactivate Account' }}
+            </AppButton>
+          </div>
         </div>
       </div>
     </div>

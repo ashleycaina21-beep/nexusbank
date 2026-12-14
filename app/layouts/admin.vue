@@ -1,5 +1,6 @@
 
 <script setup lang="ts">
+import { useSidebar } from '~/composables/useSidebar'
 const { isCollapsed } = useSidebar()
 </script>
 
@@ -16,10 +17,6 @@ const { isCollapsed } = useSidebar()
       <main class="page-content">
         <slot />
       </main>
-
-      <footer class="app-footer">
-        © 2026 NexusBank · Administration
-      </footer>
     </div>
   </div>
 </template>
@@ -61,17 +58,6 @@ const { isCollapsed } = useSidebar()
   padding: 24px 30px;
 }
 
-.admin-shell .app-footer {
-  position: static;
-  flex-shrink: 0;
-  margin-top: auto;
-  padding: 14px 30px;
-  color: #87928c;
-  font-size: 11px;
-  border-top: 1px solid #e7ece8;
-  background: #fff;
-}
-
 @media (max-width: 1100px) {
   .admin-shell .page-content {
     padding: 22px 20px;
@@ -95,9 +81,6 @@ const { isCollapsed } = useSidebar()
     padding: 20px 16px;
   }
 
-  .admin-shell .app-footer {
-    padding: 14px 16px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

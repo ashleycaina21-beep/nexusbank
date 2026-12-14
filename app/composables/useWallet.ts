@@ -6,14 +6,25 @@ import { useWalletStore } from '~/stores/wallet'
 // shared personal-wallet state is managed by Pinia.
 export const useWallet = () => {
   const wallet = useWalletStore()
-  const { balance, transactions, totalDeposits, totalWithdrawals } = storeToRefs(wallet)
+  const {
+    balance,
+    savingsBalance,
+    savingsTransactions,
+    transactions,
+    totalDeposits,
+    totalWithdrawals
+  } = storeToRefs(wallet)
 
   return {
     balance,
+    savingsBalance,
+    savingsTransactions,
     transactions,
     totalDeposits,
     totalWithdrawals,
     recordDeposit: wallet.recordDeposit,
-    recordWithdrawal: wallet.recordWithdrawal
+    recordWithdrawal: wallet.recordWithdrawal,
+    addToSavings: wallet.addToSavings,
+    withdrawFromSavings: wallet.withdrawFromSavings
   }
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useWallet } from '~/composables/useWallet'
 import { computed } from 'vue'
 const route = useRoute()
 const { transactions } = useWallet()

@@ -1,5 +1,8 @@
 
 <script setup lang="ts">
+import { useGroups } from '~/composables/useGroups'
+import { useAuth } from '~/composables/useAuth'
+import { useGroupWorkspace } from '~/composables/useGroupWorkspace'
 import { computed, ref } from 'vue'
 
 const route = useRoute()
@@ -139,6 +142,9 @@ function printReport() {
 
           <p class="muted">
             Contributions, withdrawals, membership, and available balance.
+          </p>
+          <p class="muted report-disclaimer">
+            Demo only; not an audited financial statement or proof of transfer.
           </p>
         </div>
       </header>
@@ -292,17 +298,6 @@ function printReport() {
         </div>
       </section>
 
-      <!-- FOOTER -->
-      <footer class="report-footer">
-        <strong>NexusBank</strong>
-
-        <span>
-          Demonstration report generated from current frontend group records.
-          It is not an audited financial statement or proof of an actual
-          money transfer.
-        </span>
-      </footer>
-
     </article>
   </main>
 
@@ -414,6 +409,10 @@ function printReport() {
   margin: 7px 0 0;
   color: #7b8981;
   font-size: 12px;
+}
+
+.report-disclaimer {
+  font-size: 10px;
 }
 
 .identity-grid {
@@ -560,28 +559,6 @@ td {
   color: #87938c;
 }
 
-.report-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  margin-top: 28px;
-  padding-top: 15px;
-  border-top: 1px solid #e8eee9;
-  color: #8a968e;
-  font-size: 9px;
-}
-
-.report-footer strong {
-  color: #47715d;
-  letter-spacing: 1px;
-}
-
-.report-footer span {
-  max-width: 70%;
-  text-align: right;
-  line-height: 1.5;
-}
-
 .unavailable {
   max-width: 650px;
   margin: 30px auto;
@@ -628,14 +605,6 @@ td {
     font-size: 21px;
   }
 
-  .report-footer {
-    flex-direction: column;
-  }
-
-  .report-footer span {
-    max-width: none;
-    text-align: left;
-  }
 }
 
 /* PRINT SETTINGS */
@@ -689,8 +658,7 @@ td {
   .identity-grid,
   .summary-grid,
   .records-section,
-  .member-list,
-  .report-footer {
+  .member-list {
     break-inside: avoid;
     page-break-inside: avoid;
   }
@@ -730,8 +698,5 @@ td {
     print-color-adjust: exact;
   }
 
-  .report-footer {
-    margin-top: 20px;
-  }
 }
 </style>

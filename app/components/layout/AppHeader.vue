@@ -2,13 +2,16 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 
+import { useAuth } from '~/composables/useAuth'
+import { useSidebar } from '~/composables/useSidebar'
+
 const { currentUser } = useAuth()
 const route = useRoute()
 
 const { toggleMobileSidebar } = useSidebar()
 
 const profileDestination = computed(() => route.path.startsWith('/admin') ? '/admin/settings' : '/profile')
-const profileLabel = computed(() => route.path.startsWith('/admin') ? 'Administrator settings' : 'Open profile')
+const profileLabel = computed(() => route.path.startsWith('/admin') ? 'Administrator user management' : 'Open profile')
 
 const isScrolled = ref(false)
 
@@ -57,7 +60,6 @@ const pageTitle = computed(() => {
     '/admin/issues': 'Issue Management',
     '/admin/audit-logs': 'Audit Logs',
     '/admin/access-requests': 'Access Requests',
-    '/admin/settings': 'System Settings'
   }
 
   if (titles[path]) return titles[path]
@@ -123,25 +125,6 @@ const today = new Intl.DateTimeFormat('en-PH', {
 
     <!-- RIGHT SIDE -->
     <div class="header-right">
-
-      <!-- SEARCH -->
-      <button
-        class="header-icon"
-        type="button"
-        aria-label="Search"
-        title="Search"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-        >
-          <circle cx="10.8" cy="10.8" r="6.5" />
-          <path d="m16 16 4 4" />
-        </svg>
-      </button>
 
       <!-- NOTIFICATIONS -->
       <button

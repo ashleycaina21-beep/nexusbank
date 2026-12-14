@@ -1,5 +1,7 @@
 
 import { computed } from 'vue'
+import { useGroups } from './useGroups'
+import { useAuth } from './useAuth'
 
 export type GroupRequestStatus =
   | 'Pending'
@@ -234,8 +236,37 @@ export function useGroupWorkspace() {
       )
       .map(user => ({
         ...user,
-        role: user.id === group.ownerId ? 'Owner' : 'Member'
+        role: user.id === group.ownerId
+          ? 'Owner'
+          : group.adminIds?.includes(user.id)
+            ? 'Administrator'
+            : 'Member'
       }))
+  }
+
+  function removeMember(groupId: number, memberId: number) {
+    const group = selectedGroup(groupId)
+    if (!group || group.status === 'Closed') return false
+    if (
+      group.ownerId !== currentUser.value?.id &&
+      !group.adminIds?.includes(currentUser.value?.id ?? -1)
+    ) return false
+    if (memberId === group.ownerId || !group.memberIds.includes(memberId)) return false
+
+    group.memberIds = group.memberIds.filter(id => id !== memberId)
+    group.adminIds = (group.adminIds ?? []).filter(id => id !== memberId)
+    group.members = group.memberIds.length + 1
+    return true
+  }
+
+  function promoteMember(groupId: number, memberId: number) {
+    const group = selectedGroup(groupId)
+    if (!group || group.status === 'Closed') return false
+    if (group.ownerId !== currentUser.value?.id) return false
+    if (memberId === group.ownerId || !group.memberIds.includes(memberId)) return false
+
+    group.adminIds = [...new Set([...(group.adminIds ?? []), memberId])]
+    return true
   }
 
   const availableUsers = (id: number, query = '') => {
@@ -267,7 +298,8 @@ export function useGroupWorkspace() {
     if (
       !group ||
       group.status === 'Closed' ||
-      group.ownerId !== currentUser.value?.id
+      group.ownerId !== currentUser.value?.id &&
+      !group.adminIds?.includes(currentUser.value?.id ?? -1)
     ) {
       return false
     }
@@ -405,6 +437,8 @@ export function useGroupWorkspace() {
     getMembers,
     availableUsers,
     addMembers,
+    removeMember,
+    promoteMember,
     leaveGroup,
 
     getGroupTransactions,

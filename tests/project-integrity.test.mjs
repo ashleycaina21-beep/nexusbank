@@ -116,6 +116,71 @@ test('personal and group printable financial reports are available from transact
   assert.match(read('app/pages/groups/[id]/report.vue'), /window\.print\(\)/)
 })
 
+test('pages explicitly import app composables for stable SSR bindings', () => {
+  const walletPages = [
+    'app/pages/deposit.vue',
+    'app/pages/transactions.vue',
+    'app/pages/transaction-report.vue',
+    'app/pages/receipts/[id].vue'
+  ]
+  const groupPages = [
+    'app/pages/groups/contributions.vue',
+    'app/pages/groups/group-wallet.vue',
+    'app/pages/groups/index.vue',
+    'app/pages/groups/withdrawal-requests.vue',
+    'app/pages/profile.vue',
+    'app/pages/profile.backup.vue',
+    'app/pages/groups/[id]/index.vue',
+    'app/pages/groups/[id]/members.vue',
+    'app/pages/groups/[id]/[section].vue',
+    'app/pages/groups/[id]/analytics.vue',
+    'app/pages/groups/[id]/report.vue',
+    'app/pages/groups/[id]/transactions.vue',
+    'app/pages/groups/[id]/termination.vue'
+  ]
+  const authPages = [
+    'app/pages/profile.vue',
+    'app/pages/profile.backup.vue',
+    'app/pages/transaction-report.vue',
+    'app/pages/groups/contributions.vue',
+    'app/pages/groups/group-wallet.vue',
+    'app/pages/groups/index.vue',
+    'app/pages/groups/[id]/index.vue',
+    'app/pages/groups/[id]/analytics.vue',
+    'app/pages/groups/[id]/members.vue',
+    'app/pages/groups/[id]/report.vue',
+    'app/pages/groups/[id]/termination.vue',
+    'app/pages/groups/[id]/transactions.vue',
+    'app/pages/groups/[id]/[section].vue'
+  ]
+  const workspacePages = [
+    'app/pages/groups/contributions.vue',
+    'app/pages/groups/group-wallet.vue',
+    'app/pages/groups/index.vue',
+    'app/pages/groups/[id]/index.vue',
+    'app/pages/groups/[id]/analytics.vue',
+    'app/pages/groups/[id]/members.vue',
+    'app/pages/groups/[id]/report.vue',
+    'app/pages/groups/[id]/transactions.vue',
+    'app/pages/groups/[id]/[section].vue'
+  ]
+
+  for (const page of walletPages) {
+    assert.match(read(page), /import \{ useWallet \} from '~\/composables\/useWallet'/, page)
+  }
+  for (const page of groupPages) {
+    assert.match(read(page), /import \{ useGroups \} from '~\/composables\/useGroups'/, page)
+  }
+  for (const page of authPages) {
+    assert.match(read(page), /import \{ useAuth \} from '~\/composables\/useAuth'/, page)
+  }
+  for (const page of workspacePages) {
+    assert.match(read(page), /import \{ useGroupWorkspace \} from '~\/composables\/useGroupWorkspace'/, page)
+  }
+  assert.match(read('app/composables/useContributions.ts'), /import \{ useGroupWorkspace \} from '\.\/useGroupWorkspace'/)
+  assert.match(read('app/layouts/admin.vue'), /import \{ useSidebar \} from '~\/composables\/useSidebar'/)
+})
+
 
 test('closed groups remain available in the archive and group navigation uses group-local pages', () => {
   const groups = read('app/composables/useGroups.ts')
@@ -150,12 +215,21 @@ test('group workspace navigation fills one bar and uses the correct group destin
   assert.match(wallet, /GroupNavigation/)
 })
 
-test('member footer follows admin footer flow and stays at the bottom on short pages', () => {
-  const layout = read('app/layouts/default.vue')
-  assert.match(layout, /\.app-footer \{[\s\S]*?position: static/)
-  assert.match(layout, /margin-top: auto/)
-  assert.doesNotMatch(layout, /\.app-footer \{[\s\S]*?position: fixed/)
-  assert.doesNotMatch(layout, /bottom: 0/)
+test('only the landing page renders a site footer', () => {
+  const landing = read('app/pages/index.vue')
+  assert.match(landing, /<footer class="landing-footer">/)
+
+  for (const file of [
+    'app/layouts/default.vue',
+    'app/layouts/admin.vue',
+    'app/pages/login.vue',
+    'app/pages/register.vue',
+    'app/pages/forgot-password.vue',
+    'app/pages/transaction-report.vue',
+    'app/pages/groups/[id]/report.vue'
+  ]) {
+    assert.doesNotMatch(read(file), /<footer\b|LayoutAppFooter/, file)
+  }
 })
 
 
@@ -167,7 +241,6 @@ test('admin layout content and header respond to expanded and collapsed sidebar 
   assert.match(layout, /--sidebar-current-width: 76px/)
   assert.match(layout, /width: calc\(100% - var\(--sidebar-current-width\)\)/)
   assert.match(layout, /margin-left: var\(--sidebar-current-width\)/)
-  assert.match(layout, /position: static/)
 })
 
 test('admin group and transaction monitoring use the member-facing shared ledgers', () => {
@@ -185,14 +258,6 @@ test('admin group and transaction monitoring use the member-facing shared ledger
   assert.match(apiMap, /no issue\/ticket endpoint appears/)
 })
 
-
-test('member footer is not sticky and matches admin document-flow behavior', async () => {
-  const layout = await read('app/layouts/default.vue')
-  assert.match(layout, /position: static;/)
-  assert.match(layout, /margin-top: auto;/)
-  assert.doesNotMatch(layout, /position: fixed;/)
-  assert.doesNotMatch(layout, /bottom: 0;/)
-})
 
 test('admin profile control stays within admin area and logout returns to login', async () => {
   const header = await read('app/components/layout/AppHeader.vue')
@@ -213,19 +278,32 @@ test('group financial pages render breadcrumb before the horizontal group naviga
     const navigation = source.indexOf('<GroupNavigation')
     assert.ok(breadcrumb >= 0 && navigation > breadcrumb, `${file} should render breadcrumb before group navigation`)
   }
+
+  const withdrawals = await read('app/pages/groups/withdrawal-requests.vue')
+  assert.match(withdrawals, /\.breadcrumb \{[\s\S]*?display: flex;[\s\S]*?gap: 9px;[\s\S]*?font-size: 11px;/)
+  assert.match(withdrawals, /\.breadcrumb a \{[\s\S]*?color: #60766a;[\s\S]*?text-decoration: none;/)
 })
 
 
-test('final presentation polish adds green landing visuals and sticky authentication artwork', () => {
+test('auth screens stay fixed without footers while landing retains its footer', () => {
   const landing = read('app/pages/index.vue')
   const login = read('app/pages/login.vue')
   const register = read('app/pages/register.vue')
+  const forgotPassword = read('app/pages/forgot-password.vue')
   assert.match(landing, /radial-gradient\(circle at 83% 18%/)
   assert.match(landing, /\.how \{[\s\S]*?linear-gradient\(135deg, #19382e/)
-  assert.match(login, /position: sticky;/)
-  assert.match(register, /position: sticky;/)
+  assert.match(landing, /<footer class="landing-footer">/)
   assert.match(login, /background-clip: text;/)
   assert.match(register, /background-clip: text;/)
+  for (const page of [login, register, forgotPassword]) {
+    assert.doesNotMatch(page, /<footer\b|welcome-footer/)
+  }
+  for (const page of [login, register]) {
+    assert.match(page, /height: 100dvh;/)
+    assert.match(page, /auth-static-page/)
+    assert.doesNotMatch(page, /position:\s*sticky/)
+    assert.doesNotMatch(page, /height:auto; min-height:100dvh; overflow:auto/)
+  }
 })
 
 test('dashboard uses Lucide icons and preserves balance divider and period dropdown affordance', () => {
@@ -247,7 +325,10 @@ test('my groups page does not render a false empty state beneath existing groups
 
 test('withdrawal requests page has a consistent four-state request summary', () => {
   const page = read('app/pages/groups/withdrawal-requests.vue')
+  const wallet = read('app/pages/groups/group-wallet.vue')
   assert.match(page, /request-summary-grid/)
+  assert.match(page, /\.withdrawal-page \{[\s\S]*?width: 100%;[\s\S]*?max-width: 1500px;[\s\S]*?margin: 0 auto;/)
+  assert.match(wallet, /\.group-wallet-page \{[\s\S]*?width: 100%;[\s\S]*?max-width: 1500px;/)
   for (const label of ['Total requests', 'Pending', 'Approved', 'Rejected']) {
     assert.ok(page.includes(label))
   }

@@ -1,6 +1,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useAuth } from '~/composables/useAuth'
+import { useGroups } from '~/composables/useGroups'
 import { useAdminAccessRequests } from '~/composables/Admin/useAdminAccessRequests'
 
 const {

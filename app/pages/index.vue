@@ -1,6 +1,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { useAuth } from '~/composables/useAuth'
 
 definePageMeta({ layout: false })
 

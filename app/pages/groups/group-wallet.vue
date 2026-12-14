@@ -2,6 +2,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import GroupNavigation from '~/components/groups/GroupNavigation.vue'
+import { useGroups } from '~/composables/useGroups'
+import { useAuth } from '~/composables/useAuth'
+import { useContributions } from '~/composables/useContributions'
+import { useGroupWorkspace } from '~/composables/useGroupWorkspace'
 
 const route = useRoute()
 const router = useRouter()

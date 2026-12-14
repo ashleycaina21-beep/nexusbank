@@ -1,6 +1,10 @@
 
 <script setup lang="ts">
 import GroupNavigation from '~/components/groups/GroupNavigation.vue'
+import { useGroups } from '~/composables/useGroups'
+import { useAuth } from '~/composables/useAuth'
+import { useGroupWorkspace } from '~/composables/useGroupWorkspace'
+import { useContributions } from '~/composables/useContributions'
 import { computed, ref, watch } from 'vue'
 
 const route = useRoute()

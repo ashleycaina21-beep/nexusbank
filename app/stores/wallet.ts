@@ -15,6 +15,14 @@ export interface Transaction {
   description: string
 }
 
+export interface SavingsTransaction {
+  id: string
+  date: string
+  type: 'Add to savings' | 'Savings withdrawal'
+  amount: number
+  description: string
+}
+
 // Uses the user's local calendar date instead of UTC.
 function getLocalDateString(): string {
   const now = new Date()
@@ -27,6 +35,8 @@ function getLocalDateString(): string {
 
 export const useWalletStore = defineStore('nexusbank-wallet', () => {
   const balance = ref(12850)
+  const savingsBalance = ref(2500)
+  const savingsTransactions = ref<SavingsTransaction[]>([])
 
   const transactions = ref<Transaction[]>([
     {
@@ -111,12 +121,70 @@ export const useWalletStore = defineStore('nexusbank-wallet', () => {
     return true
   }
 
+  function addToSavings(amount: number, description = '') {
+    if (!Number.isFinite(amount) || amount < 50 || amount > 50000 || amount > balance.value) {
+      return false
+    }
+
+    balance.value -= amount
+    savingsBalance.value += amount
+    savingsTransactions.value.unshift({
+      id: `SAV-${Date.now()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
+      date: getLocalDateString(),
+      type: 'Add to savings',
+      amount,
+      description: description.trim() || 'Moved from personal wallet'
+    })
+
+    transactions.value.unshift({
+      id: generateTransactionId(),
+      name: 'Personal savings deposit',
+      type: 'Withdrawal',
+      date: getLocalDateString(),
+      status: 'Completed',
+      amount: -amount,
+      description: 'Moved to personal savings'
+    })
+    return true
+  }
+
+  function withdrawFromSavings(amount: number, description = '') {
+    if (!Number.isFinite(amount) || amount < 50 || amount > 50000 || amount > savingsBalance.value) {
+      return false
+    }
+
+    savingsBalance.value -= amount
+    balance.value += amount
+    savingsTransactions.value.unshift({
+      id: `SAV-${Date.now()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
+      date: getLocalDateString(),
+      type: 'Savings withdrawal',
+      amount: -amount,
+      description: description.trim() || 'Moved to personal wallet'
+    })
+
+    transactions.value.unshift({
+      id: generateTransactionId(),
+      name: 'Personal savings withdrawal',
+      type: 'Deposit',
+      date: getLocalDateString(),
+      status: 'Completed',
+      amount,
+      description: 'Returned from personal savings'
+    })
+    return true
+  }
+
   return {
     balance,
+    savingsBalance,
+    savingsTransactions,
     transactions,
     totalDeposits,
     totalWithdrawals,
     recordDeposit,
-    recordWithdrawal
+    recordWithdrawal,
+    addToSavings,
+    withdrawFromSavings
   }
 })

@@ -1,5 +1,7 @@
 
 <script setup lang="ts">
+import { useGroups } from '~/composables/useGroups'
+import { useAuth } from '~/composables/useAuth'
 import { computed, ref } from 'vue'
 
 const route = useRoute()

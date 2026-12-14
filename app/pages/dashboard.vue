@@ -1,11 +1,25 @@
+
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Wallet, Users, Clock3, CalendarDays, Eye, EyeOff } from '@lucide/vue'
+import {
+  Wallet,
+  Users,
+  Clock3,
+  CalendarDays,
+  Eye,
+  EyeOff
+} from '@lucide/vue'
+
+import { useAuth } from '~/composables/useAuth'
+import { useGroups } from '~/composables/useGroups'
+import { useWallet } from '~/composables/useWallet'
+import { useGroupWorkspace } from '~/composables/useGroupWorkspace'
 
 const { currentUser } = useAuth()
 const { getUserGroups } = useGroups()
-const { balance, transactions } = useWallet()
+const { balance, savingsBalance, transactions } = useWallet()
 const { getGroupTransactions, getGroupBalance } = useGroupWorkspace()
+
 
 const showBalance = ref(true)
 
@@ -260,6 +274,19 @@ const chartWithdrawalTotal = computed(() =>
           <NuxtLink to="/deposit">
             Manage wallet <span>→</span>
           </NuxtLink>
+        </div>
+      </article>
+
+      <article class="summary-card savings-card">
+        <div class="summary-top">
+          <span class="summary-icon"><Wallet :size="19" :stroke-width="1.9" aria-hidden="true" /></span>
+          <span class="summary-label">PERSONAL SAVINGS</span>
+        </div>
+        <span class="metric-caption">Protected savings balance</span>
+        <strong class="main-metric">{{ showBalance ? formatMoney(savingsBalance) : '₱ ••••••' }}</strong>
+        <div class="summary-bottom">
+          <span>Separate from group funds</span>
+          <NuxtLink to="/savings">Manage savings <span>→</span></NuxtLink>
         </div>
       </article>
 
@@ -753,7 +780,7 @@ const chartWithdrawalTotal = computed(() =>
 
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 15px;
   margin-bottom: 36px;
 }

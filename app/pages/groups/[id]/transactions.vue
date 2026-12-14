@@ -1,5 +1,8 @@
 
 <script setup lang="ts">
+import { useGroups } from '~/composables/useGroups'
+import { useAuth } from '~/composables/useAuth'
+import { useGroupWorkspace } from '~/composables/useGroupWorkspace'
 import GroupNavigation from '~/components/groups/GroupNavigation.vue'
 import { computed, ref } from 'vue'
 

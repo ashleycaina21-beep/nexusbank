@@ -3,6 +3,8 @@
 import { computed, ref } from 'vue'
 import GroupNavigation from '~/components/groups/GroupNavigation.vue'
 import { useGroupWorkspace } from '~/composables/useGroupWorkspace'
+import { useGroups } from '~/composables/useGroups'
+import { useAuth } from '~/composables/useAuth'
 
 const route = useRoute()
 const router = useRouter()

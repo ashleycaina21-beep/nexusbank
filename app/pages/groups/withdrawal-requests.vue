@@ -5,6 +5,8 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useGroupWorkspace } from '~/composables/useGroupWorkspace'
 import { useTransactionSecurity } from '~/composables/useTransactionSecurity'
+import { useGroups } from '~/composables/useGroups'
+import { useAuth } from '~/composables/useAuth'
 
 const { groups, selectedGroupId } = useGroups()
 const { currentUser } = useAuth()
@@ -1203,9 +1205,24 @@ function confirmSecurity() {
 .withdrawal-page .page-heading h1 { font-size: 28px; line-height: 1.2; letter-spacing: -0.6px; }
 
 .withdrawal-page {
-  max-width: 1200px;
-  margin: auto;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
   color: #243b31;
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 20px;
+  color: #89958e;
+  font-size: 11px;
+}
+
+.breadcrumb a {
+  color: #60766a;
+  text-decoration: none;
 }
 
 .page-heading {

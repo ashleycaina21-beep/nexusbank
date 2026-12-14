@@ -1,5 +1,6 @@
 
 <script setup lang="ts">
+import { useWallet } from '~/composables/useWallet'
 import { ref, computed } from 'vue'
 import type { Transaction } from '~/stores/wallet'
 

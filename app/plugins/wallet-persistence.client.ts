@@ -23,6 +23,8 @@ export default defineNuxtPlugin((nuxtApp) => {
         ) {
           store.$patch({
             balance: parsed.balance,
+            savingsBalance: typeof parsed.savingsBalance === 'number' ? parsed.savingsBalance : 2500,
+            savingsTransactions: Array.isArray(parsed.savingsTransactions) ? parsed.savingsTransactions : [],
             transactions: parsed.transactions
           })
         }
@@ -39,6 +41,8 @@ export default defineNuxtPlugin((nuxtApp) => {
             storageKey,
             JSON.stringify({
               balance: state.balance,
+              savingsBalance: state.savingsBalance,
+              savingsTransactions: state.savingsTransactions,
               transactions: state.transactions
             })
           )

@@ -1,5 +1,7 @@
 
 <script setup lang="ts">
+import { useWallet } from '~/composables/useWallet'
+import { useAuth } from '~/composables/useAuth'
 import { computed, ref } from 'vue'
 
 const { currentUser } = useAuth()
@@ -96,6 +98,9 @@ function printReport() {
           <h1>Personal Transaction Report</h1>
           <p class="muted">
             A summary of completed personal wallet transactions.
+          </p>
+          <p class="muted report-disclaimer">
+            Demo only; not a bank statement or proof of transfer.
           </p>
         </div>
       </header>
@@ -201,15 +206,6 @@ function printReport() {
         </div>
       </section>
 
-      <footer class="report-footer">
-        <strong>NexusBank</strong>
-
-        <span>
-          Demonstration report generated from the current frontend
-          wallet records. It is not a bank statement or proof of
-          an actual money transfer.
-        </span>
-      </footer>
     </article>
   </main>
 </template>
@@ -307,6 +303,10 @@ function printReport() {
   margin: 7px 0 0;
   color: #7b8981;
   font-size: 12px;
+}
+
+.report-disclaimer {
+  font-size: 10px;
 }
 
 .identity-grid {
@@ -443,28 +443,6 @@ td {
   color: #87938c;
 }
 
-.report-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  margin-top: 28px;
-  padding-top: 15px;
-  border-top: 1px solid #e8eee9;
-  color: #8a968e;
-  font-size: 9px;
-}
-
-.report-footer strong {
-  color: #47715d;
-  letter-spacing: 1px;
-}
-
-.report-footer span {
-  max-width: 70%;
-  text-align: right;
-  line-height: 1.5;
-}
-
 @media (max-width: 700px) {
   .report-sheet {
     padding: 20px 15px;
@@ -491,14 +469,6 @@ td {
     gap: 13px;
   }
 
-  .report-footer {
-    flex-direction: column;
-  }
-
-  .report-footer span {
-    max-width: none;
-    text-align: left;
-  }
 }
 
 @media print {

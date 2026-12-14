@@ -151,6 +151,11 @@ export const useAuth = () => {
 
     // Allow seeded demo accounts to authenticate locally.
     if (demoAccount) {
+      const statusById = useState<Record<number, 'Active' | 'Suspended'>>(
+        'nexusbank-admin-user-status',
+        () => ({})
+      )
+      if (statusById.value[demoAccount.id] === 'Suspended') return false
       currentUser.value = getSafeUser(demoAccount)
       return true
     }
@@ -177,6 +182,22 @@ export const useAuth = () => {
     }
 
     return false
+  }
+
+  function verifyCredentials(email: string, password: string) {
+    const normalizedEmail = email.trim().toLowerCase()
+    const demoAccount = users.value.find(
+      account =>
+        account.email.toLowerCase() === normalizedEmail &&
+        account.password === password
+    )
+    if (!demoAccount) return false
+
+    const statusById = useState<Record<number, 'Active' | 'Suspended'>>(
+      'nexusbank-admin-user-status',
+      () => ({})
+    )
+    return statusById.value[demoAccount.id] !== 'Suspended'
   }
 
   async function updateProfile(
@@ -285,6 +306,7 @@ export const useAuth = () => {
     isLoggedIn,
     registerAccount,
     loginWithEmail,
+    verifyCredentials,
     logout,
     deleteDemoAccount,
     updateProfile

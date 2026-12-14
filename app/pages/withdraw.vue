@@ -1,13 +1,23 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useAuth } from '~/composables/useAuth'
+import { useWallet } from '~/composables/useWallet'
+import { useToast } from '~/composables/useToast'
 
 // Connect to the same shared wallet used by Deposit
 const { balance, recordWithdrawal } = useWallet()
+const { users } = useAuth()
+const toast = useToast()
 
 const amount = ref<number | null>(null)
 const destination = ref('')
 const reason = ref('')
+const transferType = ref<'nexusbank' | 'ewallet'>('nexusbank')
+const recipientId = ref<number | null>(null)
+const recipientAccount = ref('')
+const ewalletProvider = ref('GCash')
+const recipientName = ref('')
 
 const showConfirmation = ref(false)
 const showSuccess = ref(false)
@@ -48,11 +58,33 @@ const isValidAmount = computed(() => {
 })
 
 const canContinue = computed(() => {
+  if (!isValidAmount.value) return false
+
+  if (transferType.value === 'nexusbank') {
+    return recipientId.value !== null && recipientName.value.trim().length > 0
+  }
+
   return (
-    isValidAmount.value &&
-    destination.value.trim().length > 0
+    recipientName.value.trim().length >= 2 &&
+    recipientAccount.value.trim().length >= 6 &&
+    Boolean(ewalletProvider.value)
   )
 })
+
+const destinationSummary = computed(() => {
+  if (transferType.value === 'nexusbank') {
+    return `NexusBank account · ${recipientName.value} (${recipientAccount.value || 'Demo account'})`
+  }
+  return `${ewalletProvider.value} · ${recipientName.value} · ${recipientAccount.value}`
+})
+
+const nexusbankRecipients = computed(() =>
+  users.value.map(user => ({
+    id: user.id,
+    name: user.name,
+    email: user.email
+  }))
+)
 
 function formatCurrency(value: number) {
   return new Intl.NumberFormat('en-PH', {
@@ -69,16 +101,25 @@ function continueWithdrawal() {
   showConfirmation.value = true
 }
 
+function selectNexusbankRecipient() {
+  const recipient = nexusbankRecipients.value.find(user => user.id === recipientId.value)
+  recipientName.value = recipient?.name ?? ''
+  recipientAccount.value = recipient?.email ?? ''
+}
+
 function confirmWithdrawal() {
-  if (!canContinue.value) return
+  if (!canContinue.value || showSuccess.value) return
 
   const successful = recordWithdrawal(
     withdrawalAmount.value,
-    destination.value,
+    destinationSummary.value,
     reason.value
   )
 
-  if (!successful) return
+  if (!successful) {
+    toast.error('Transfer failed', 'The amount or recipient details are invalid.')
+    return
+  }
 
   // Save the completed transaction details for the receipt
   completedWithdrawalAmount.value = withdrawalAmount.value
@@ -86,12 +127,16 @@ function confirmWithdrawal() {
 
   showConfirmation.value = false
   showSuccess.value = true
+  toast.success('Mock transfer completed', `${formatCurrency(completedWithdrawalAmount.value)} sent to ${destinationSummary.value}.`)
 }
 
 function cancelWithdrawal() {
   amount.value = null
   destination.value = ''
   reason.value = ''
+  recipientId.value = null
+  recipientName.value = ''
+  recipientAccount.value = ''
 
   showConfirmation.value = false
   showSuccess.value = false
@@ -189,21 +234,40 @@ function closeSuccess() {
           </div>
 
           <!-- DESTINATION -->
-          <div class="form-group">
+          <div class="form-group transfer-destination">
+            <label>Destination type</label>
+            <div class="destination-tabs">
+              <button type="button" :class="{ active: transferType === 'nexusbank' }" @click="transferType = 'nexusbank'">NexusBank account</button>
+              <button type="button" :class="{ active: transferType === 'ewallet' }" @click="transferType = 'ewallet'">Other e-wallet</button>
+            </div>
 
-            <label for="withdraw-destination">
-              Destination
-            </label>
+            <template v-if="transferType === 'nexusbank'">
+              <label for="recipient-account">Select recipient</label>
+              <select id="recipient-account" v-model="recipientId" @change="selectNexusbankRecipient">
+                <option :value="null" disabled>Select a demo NexusBank account</option>
+                <option v-for="recipient in nexusbankRecipients" :key="recipient.id" :value="recipient.id">
+                  {{ recipient.name }} · {{ recipient.email }}
+                </option>
+              </select>
+              <p v-if="recipientName" class="recipient-confirmation">
+                Recipient: <strong>{{ recipientName }}</strong><br />
+                Account: {{ recipientAccount }}
+              </p>
+            </template>
 
-            <input
-              id="withdraw-destination"
-              v-model="destination"
-              type="text"
-              placeholder="e.g. Cash out, personal expense"
-              maxlength="100"
-              required
-            />
-
+            <template v-else>
+              <label for="ewallet-provider">E-wallet provider</label>
+              <select id="ewallet-provider" v-model="ewalletProvider">
+                <option>GCash</option>
+                <option>Maya</option>
+                <option>GrabPay</option>
+                <option>Coins.ph</option>
+              </select>
+              <label for="ewallet-name">Recipient name</label>
+              <input id="ewallet-name" v-model="recipientName" type="text" maxlength="100" placeholder="Account holder name" />
+              <label for="ewallet-account">Recipient account / mobile number</label>
+              <input id="ewallet-account" v-model="recipientAccount" type="text" maxlength="30" placeholder="09XX XXX XXXX" />
+            </template>
           </div>
 
           <!-- REASON -->
@@ -354,7 +418,7 @@ function closeSuccess() {
 
           <div>
             <span>Destination</span>
-            <strong>{{ destination }}</strong>
+            <strong>{{ destinationSummary }}</strong>
           </div>
 
           <div v-if="reason">
@@ -439,6 +503,7 @@ function closeSuccess() {
 </template>
 
 <style scoped>
+.destination-tabs{display:flex;gap:8px;margin-bottom:10px}.destination-tabs button{flex:1;min-height:40px;border:1px solid #dfe7e2;border-radius:8px;background:#fff;color:#64736b;font-size:11px;font-weight:800}.destination-tabs button.active{border-color:#438d75;background:#edf7f2;color:#19352e}.transfer-destination select{width:100%;height:44px;border:1px solid #dfe7e2;border-radius:8px;background:#fff}.recipient-confirmation{padding:10px;border-radius:8px;background:#edf7f2;color:#64736b;font-size:10px}.recipient-confirmation strong{color:#19352e}
 .withdraw-page {
   width: 100%;
   color: #263a33;

@@ -1,5 +1,6 @@
 
 import type { Group } from './useGroups'
+import { useGroupWorkspace } from './useGroupWorkspace'
 
 export type MemberPaymentStatus = 'Paid' | 'Unpaid' | 'Overdue'
 

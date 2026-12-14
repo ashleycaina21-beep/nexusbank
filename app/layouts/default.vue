@@ -1,5 +1,6 @@
 
 <script setup lang="ts">
+import { useSidebar } from '~/composables/useSidebar'
 const { isCollapsed } = useSidebar()
 </script>
 
@@ -16,17 +17,6 @@ const { isCollapsed } = useSidebar()
       <main class="page-content">
         <slot />
       </main>
-
-      <footer class="app-footer">
-        <div class="footer-brand">
-          <span class="footer-logo">N</span>
-          <strong>NexusBank</strong>
-        </div>
-
-        <span class="footer-copyright">
-          © 2026 NexusBank · Group Wallet Platform
-        </span>
-      </footer>
     </div>
   </div>
 </template>
@@ -76,63 +66,6 @@ const { isCollapsed } = useSidebar()
   padding: 28px clamp(20px, 2.5vw, 40px) 36px;
 }
 
-/* FOOTER */
-
-.app-footer {
-  position: static;
-  z-index: auto;
-  flex-shrink: 0;
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-
-  padding: 12px 30px;
-
-  border-top: 1px solid #e5ebe7;
-
-  background: var(--color-surface, #ffffff);
-  color: var(--color-muted, #66736d);
-
-  font-family: var(--font-primary);
-  font-size: 11px;
-}
-
-.footer-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.footer-logo {
-  width: 36px;
-  height: 36px;
-
-  display: grid;
-  place-items: center;
-
-  border-radius: 10px;
-
-  background: #89d7b7;
-  color: #19352e;
-
-  font-size: 19px;
-  font-weight: 800;
-}
-
-.footer-brand strong {
-  color: #19352e;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.footer-copyright {
-  font-size: 11px;
-  font-weight: 400;
-}
-
 /* TABLET */
 
 @media (max-width: 1100px) {
@@ -140,9 +73,6 @@ const { isCollapsed } = useSidebar()
     padding: 24px 20px 30px;
   }
 
-  .app-footer {
-    padding: 12px 20px;
-  }
 }
 
 /* MOBILE */
@@ -162,13 +92,6 @@ const { isCollapsed } = useSidebar()
     padding: 20px 16px 30px;
   }
 
-  .app-footer {
-    padding: 12px 16px;
-  }
-
-  .footer-copyright {
-    font-size: 10px;
-  }
 }
 
 @media (max-width: 480px) {
@@ -176,13 +99,6 @@ const { isCollapsed } = useSidebar()
     padding: 16px 12px 24px;
   }
 
-  .app-footer {
-    flex-direction: column;
-    justify-content: center;
-    gap: 8px;
-
-    text-align: center;
-  }
 }
 
 /* ACCESSIBILITY */

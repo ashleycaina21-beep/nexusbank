@@ -1,12 +1,17 @@
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
+import { useAuth } from '~/composables/useAuth'
+import { useMockOtp } from '~/composables/useMockOtp'
+import { useToast } from '~/composables/useToast'
 
 definePageMeta({
   layout: false
 })
 
-const { loginWithEmail, currentUser } = useAuth()
+const { loginWithEmail, verifyCredentials, currentUser } = useAuth()
+const otp = useMockOtp()
+const toast = useToast()
 
 const email = ref('')
 const password = ref('')
@@ -18,6 +23,17 @@ const passwordError = ref('')
 const generalError = ref('')
 const successMessage = ref('')
 const isLoading = ref(false)
+const showOtp = ref(false)
+const otpInput = ref('')
+const otpError = ref('')
+
+onMounted(() => {
+  document.body.classList.add('auth-static-page')
+})
+
+onUnmounted(() => {
+  document.body.classList.remove('auth-static-page')
+})
 
 function clearEmailError() {
   emailError.value = ''
@@ -52,31 +68,48 @@ async function handleLogin() {
 
   if (hasError) return
 
-  isLoading.value = true
-
-  try {
-    const loggedIn = await loginWithEmail(
-      email.value,
-      password.value
-    )
-
-    if (!loggedIn) {
-      generalError.value = 'Incorrect email address or password.'
-      return
-    }
-
-    successMessage.value = 'Login successful. Redirecting...'
-
-    await navigateTo(
-      currentUser.value?.role === 'System Administrator'
-        ? '/admin'
-        : '/dashboard'
-    )
-  } catch {
-    generalError.value = 'Unable to log in. Please try again.'
-  } finally {
-    isLoading.value = false
+  if (!verifyCredentials(email.value, password.value)) {
+    generalError.value = 'Incorrect credentials or this account is suspended.'
+    toast.error('Login blocked', generalError.value)
+    return
   }
+
+  otp.generate()
+  otpInput.value = ''
+  otpError.value = ''
+  showOtp.value = true
+  toast.info('Login OTP generated', `Demo OTP: ${otp.otpCode.value}`, 7000)
+}
+
+async function confirmLoginOtp() {
+  const verification = otp.verify(otpInput.value)
+  if (!verification.success) {
+    otpError.value = verification.message
+    toast.error('Login OTP failed', verification.message)
+    return
+  }
+
+  isLoading.value = true
+  const loggedIn = await loginWithEmail(email.value, password.value)
+  if (!loggedIn) {
+    isLoading.value = false
+    otpError.value = 'Unable to complete login.'
+    toast.error('Login failed', 'Please check your credentials.')
+    return
+  }
+
+  toast.success('Login successful', 'Your NexusBank workspace is ready.')
+  otp.clear()
+  showOtp.value = false
+  isLoading.value = false
+  await navigateTo(currentUser.value?.role === 'System Administrator' ? '/admin' : '/dashboard')
+}
+
+function resendLoginOtp() {
+  otp.generate()
+  otpInput.value = ''
+  otpError.value = ''
+  toast.info('New login OTP', `Demo OTP: ${otp.otpCode.value}`, 7000)
 }
 </script>
 
@@ -113,10 +146,6 @@ async function handleLogin() {
           <span>✓ Easier group management</span>
         </div>
       </div>
-
-      <footer class="welcome-footer">
-        Educational demo · Caraga State University
-      </footer>
 
     </section>
 
@@ -275,10 +304,28 @@ async function handleLogin() {
 
       </div>
     </section>
+    <div v-if="showOtp" class="otp-overlay" @click.self="showOtp = false">
+      <section class="otp-modal" role="dialog" aria-modal="true" aria-labelledby="login-otp-title">
+        <p class="otp-eyebrow">LOGIN VERIFICATION</p>
+        <h2 id="login-otp-title">Enter your mock OTP</h2>
+        <div class="otp-code-row">
+          <span>Demo OTP</span>
+          <strong>{{ otp.otpCode.value }}</strong>
+          <button type="button" @click="resendLoginOtp">Resend</button>
+        </div>
+        <input v-model="otpInput" class="otp-input" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" />
+        <p v-if="otpError" class="otp-error">{{ otpError }}</p>
+        <div class="otp-actions">
+          <button type="button" class="otp-cancel" @click="showOtp = false">Cancel</button>
+          <button type="button" class="otp-confirm" :disabled="isLoading" @click="confirmLoginOtp">Verify & log in</button>
+        </div>
+      </section>
+    </div>
   </main>
 </template>
 
 <style scoped>
+.otp-overlay{position:fixed;z-index:500;inset:0;display:grid;place-items:center;padding:16px;background:rgba(17,32,25,.52)}.otp-modal{width:min(420px,100%);box-sizing:border-box;padding:24px;border-radius:14px;background:#fff}.otp-eyebrow{margin:0 0 7px;color:#438d75;font-size:9px;font-weight:800;letter-spacing:1.2px}.otp-modal h2{margin:0 0 16px;color:#19352e;font-size:20px}.otp-code-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border-radius:8px;background:#edf7f2}.otp-code-row strong{letter-spacing:3px;color:#19352e}.otp-code-row button{border:0;background:transparent;color:#438d75;font-weight:800}.otp-input{width:100%;height:46px;box-sizing:border-box;margin-top:12px;border:1px solid #dce5df;border-radius:8px;padding:0 12px;letter-spacing:3px}.otp-error{color:#b42318;font-size:11px}.otp-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.otp-actions button{min-height:42px;border-radius:8px;font-weight:800}.otp-cancel{border:1px solid #dce5df;background:#fff}.otp-confirm{border:1px solid #19352e;background:#19352e;color:#fff}@media(max-width:480px){.otp-actions{grid-template-columns:1fr}}
 .login-page {
   min-height: 100vh;
   display: grid;
@@ -378,11 +425,6 @@ async function handleLogin() {
   margin-top: 30px;
   color: #b8d7c9;
   font-size: 12px;
-}
-
-.welcome-footer {
-  color: #9db4aa;
-  font-size: 11px;
 }
 
 /* RIGHT PANEL */
@@ -760,103 +802,84 @@ async function handleLogin() {
 </style>
 
 <style>
-/* Compact, polished auth layout: no unnecessary page scrolling on desktop. */
-.login-page, .register-page { min-height:100vh; min-height:100dvh; height:100vh; height:100dvh; overflow:hidden; }
-.login-page .welcome-panel, .register-page .welcome-panel { position:relative; isolation:isolate; overflow:hidden; background:radial-gradient(circle at 82% 18%, rgba(137,215,183,.22), transparent 32%), linear-gradient(145deg,#19352e 0%,#234b3e 58%,#28614d 100%); }
-.login-page .welcome-panel::after, .register-page .welcome-panel::after { content:''; position:absolute; z-index:-1; width:360px; height:360px; right:-150px; bottom:-150px; border:1px solid rgba(255,255,255,.13); border-radius:50%; box-shadow:0 0 0 34px rgba(255,255,255,.035),0 0 0 70px rgba(255,255,255,.025); }
-.login-page .welcome-content h1, .register-page .welcome-content h1 { background:linear-gradient(100deg,#fff 8%,#bcebd6 92%); -webkit-background-clip:text; background-clip:text; color:transparent; }
-.login-page .welcome-content, .register-page .welcome-content { padding:22px 0; }
-.login-page .login-card { padding:26px 34px; }
-.register-page .register-card { padding:24px 34px; }
-.login-page .login-content, .register-page .register-content { min-height:0; overflow:visible; padding:8px 0; }
-.login-page .welcome-footer, .register-page .welcome-footer { flex-shrink:0; }
-@media (max-height:760px) and (min-width:901px) { .login-page .welcome-content, .register-page .welcome-content { padding:10px 0; } .login-page .welcome-content h1, .register-page .welcome-content h1 { font-size:clamp(29px,3vw,40px); margin-bottom:12px; } .login-page .welcome-content > p, .register-page .welcome-content p { line-height:1.55; } .login-page .welcome-points, .register-page .welcome-points { gap:7px; margin-top:18px; } .login-page .login-card { padding:18px 28px; } .register-page .register-card { padding:16px 28px; } }
-@media (max-width:900px) { .login-page, .register-page { height:auto; min-height:100dvh; overflow:auto; } }
-</style>
-
-
-<style scoped>
-/* Keep the welcome artwork anchored while the form column scrolls. */
-.login-page, .register-page {
-  align-items: start;
-  min-height: 100vh;
-}
-.welcome-panel {
-  position: sticky;
-  top: 0;
-  align-self: start;
+.login-page {
   height: 100vh;
-  min-height: 100vh;
+  height: 100dvh;
+  min-height: 0;
   overflow: hidden;
-  isolation: isolate;
-  background:
-    radial-gradient(circle at 86% 18%, rgba(137,215,183,.24), transparent 27%),
-    radial-gradient(circle at 12% 82%, rgba(96,168,132,.2), transparent 30%),
-    linear-gradient(145deg, #19352e 0%, #204b3b 55%, #143027 100%);
+  box-sizing: border-box;
 }
-.welcome-panel::before,
-.welcome-panel::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  border: 1px solid rgba(180, 235, 208, .18);
-  border-radius: 50%;
+
+.login-page > .welcome-panel,
+.login-page > .login-panel {
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
 }
-.welcome-panel::before {
-  width: 440px;
-  height: 440px;
-  right: -190px;
-  top: 18%;
-}
-.welcome-panel::after {
-  width: 310px;
-  height: 310px;
-  right: -125px;
-  top: 28%;
-}
-.welcome-panel > * {
-  position: relative;
-  z-index: 1;
-}
-.welcome-content h1 {
-  background: linear-gradient(100deg, #fff 10%, #b8f0d3 95%);
+
+.login-page .welcome-content h1 {
+  background: linear-gradient(100deg, #fff 8%, #bcebd6 92%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.welcome-badge {
-  border: 1px solid rgba(174, 235, 204, .2);
-  background: rgba(137,215,183,.13);
-  backdrop-filter: blur(8px);
+
+.login-page .login-panel {
+  overflow: hidden;
 }
-.welcome-points span {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+
+.login-page .login-content {
+  min-height: 0;
+  overflow: hidden;
+  padding: 8px 0;
 }
-.welcome-points span::before {
-  content: "✓";
-  display: grid;
-  width: 21px;
-  height: 21px;
-  flex: 0 0 21px;
-  place-items: center;
-  border-radius: 50%;
-  background: rgba(137,215,183,.16);
-  color: #a8e9c8;
-  font-size: 11px;
-  font-weight: 800;
+
+@media (max-height: 760px) {
+  .login-page .welcome-panel { padding-top: 18px; padding-bottom: 18px; }
+  .login-page .welcome-content { padding: 8px 0; }
+  .login-page .welcome-content h1 { margin-bottom: 10px; font-size: clamp(26px, 3vw, 38px); }
+  .login-page .welcome-content > p { line-height: 1.5; }
+  .login-page .welcome-points { gap: 6px; margin-top: 14px; }
+  .login-page .login-panel { padding-top: 12px; padding-bottom: 12px; }
+  .login-page .login-card { padding: 16px 24px; }
+  .login-page .login-heading { margin-bottom: 14px; }
+  .login-page .form-group { gap: 5px; margin-bottom: 10px; }
+  .login-page .form-group input { height: 42px; }
+  .login-page .form-options { margin: 10px 0 12px; }
+  .login-page .demo-login-hint { margin-top: 12px; padding-top: 10px; }
 }
-.welcome-footer {
-  padding-top: 15px;
-  border-top: 1px solid rgba(255,255,255,.12);
-}
+
 @media (max-width: 760px) {
-  .welcome-panel {
-    position: relative;
-    height: auto;
+  .login-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 76px minmax(0, 1fr);
+  }
+
+  .login-page > .welcome-panel {
     min-height: 0;
+    padding: 12px 18px;
+  }
+
+  .login-page .welcome-content {
+    display: none;
+  }
+
+  .login-page > .login-panel {
+    min-height: 0;
+    padding: 10px 16px;
+  }
+
+  .login-page .login-content {
+    align-items: flex-start;
+    padding: 0;
+  }
+
+  .login-page .login-card {
+    padding: 16px 18px;
+  }
+
+  .login-page .demo-login-hint {
+    display: none;
   }
 }
 </style>

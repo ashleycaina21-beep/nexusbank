@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useWallet } from '~/composables/useWallet'
+import { useToast } from '~/composables/useToast'
+const toast = useToast()
 
 // Connect to the shared wallet
 const { balance, recordDeposit } = useWallet()
@@ -79,6 +82,7 @@ function confirmDeposit() {
 
   showConfirmation.value = false
   showSuccess.value = true
+  toast.success('Personal deposit completed', `${formatCurrency(depositAmount.value)} was added to your personal wallet.`)
 }
 
 function cancelDeposit() {

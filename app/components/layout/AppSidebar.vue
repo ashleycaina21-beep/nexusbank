@@ -1,9 +1,23 @@
+
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+
+import { useAuth } from '~/composables/useAuth'
+import { useSidebar } from '~/composables/useSidebar'
+
 import {
-  LayoutDashboard, Wallet, ArrowDownToLine, ArrowUpFromLine,
-  ArrowLeftRight, Users, UserRound, HandCoins, Settings,
-  FileText, CircleHelp, ClipboardList, LogOut
+  LayoutDashboard,
+  Wallet,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  ArrowLeftRight,
+  Users,
+  UserRound,
+  HandCoins,
+  FileText,
+  CircleHelp,
+  ClipboardList,
+  LogOut
 } from '@lucide/vue'
 
 const { currentUser, logout } = useAuth()
@@ -22,7 +36,6 @@ const isAdminSection = computed(() =>
   route.path.startsWith('/admin')
 )
 
-// USER INITIALS
 const userInitials = computed(() => {
   const name = currentUser.value?.name?.trim()
 
@@ -35,27 +48,6 @@ const userInitials = computed(() => {
     .join('')
 })
 
-// USERNAME DISPLAY LIMIT: 12 CHARACTERS
-const displayUserName = computed(() => {
-  const name = currentUser.value?.name || 'Guest'
-
-  return name.length > 12
-    ? name.slice(0, 12) + '...'
-    : name
-})
-
-// USER ROLE DISPLAY LIMIT: 14 CHARACTERS
-const displayUserRole = computed(() => {
-  const role = isAdminSection.value
-    ? 'Administrator'
-    : (currentUser.value?.role || 'User')
-
-  return role.length > 14
-    ? role.slice(0, 14) + '...'
-    : role
-})
-
-// LOGOUT FUNCTIONS
 function requestLogout() {
   showLogoutConfirmation.value = true
 }
@@ -71,13 +63,13 @@ async function handleLogout() {
   await navigateTo('/login', { replace: true })
 }
 
-// NAVIGATION
 const mainNavigation = [
   { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard }
 ]
 
 const personalNavigation = [
   { label: 'Deposit', to: '/deposit', icon: ArrowDownToLine },
+  { label: 'Savings', to: '/savings', icon: HandCoins },
   { label: 'Withdraw', to: '/withdraw', icon: ArrowUpFromLine },
   { label: 'Transactions', to: '/transactions', icon: ArrowLeftRight }
 ]
@@ -104,8 +96,7 @@ const adminNavigation = [
   { label: 'Transactions', to: '/admin/transactions', icon: ArrowLeftRight },
   { label: 'Issue Management', to: '/admin/issues', icon: CircleHelp },
   { label: 'Audit Logs', to: '/admin/audit-logs', icon: ClipboardList },
-  { label: 'Access Requests', to: '/admin/access-requests', icon: FileText },
-  { label: 'System Settings', to: '/admin/settings', icon: Settings }
+  { label: 'Access Requests', to: '/admin/access-requests', icon: FileText }
 ]
 </script>
 
@@ -125,7 +116,6 @@ const adminNavigation = [
       'is-mobile-open': isMobileOpen
     }"
   >
-    <!-- BRAND HEADER -->
     <div class="sidebar-brand-row">
       <NuxtLink
         :to="isAdminSection ? '/admin' : '/'"
@@ -172,7 +162,6 @@ const adminNavigation = [
       </button>
     </div>
 
-    <!-- NAVIGATION -->
     <nav class="sidebar-navigation">
       <template v-if="isAdminSection">
         <div class="nav-section">
@@ -187,9 +176,7 @@ const adminNavigation = [
             active-class="router-link-active"
             @click="closeMobileSidebar"
           >
-            <span class="nav-icon">
-              <component :is="item.icon" :size="18" :stroke-width="1.8" />
-            </span>
+            <span class="nav-icon"><component :is="item.icon" :size="18" :stroke-width="1.8" /></span>
             <span class="nav-label">{{ item.label }}</span>
           </NuxtLink>
         </div>
@@ -208,9 +195,7 @@ const adminNavigation = [
             exact-active-class="router-link-exact-active"
             @click="closeMobileSidebar"
           >
-            <span class="nav-icon">
-              <component :is="item.icon" :size="18" :stroke-width="1.8" />
-            </span>
+            <span class="nav-icon"><component :is="item.icon" :size="18" :stroke-width="1.8" /></span>
             <span class="nav-label">{{ item.label }}</span>
           </NuxtLink>
         </div>
@@ -227,9 +212,7 @@ const adminNavigation = [
             active-class="router-link-active"
             @click="closeMobileSidebar"
           >
-            <span class="nav-icon">
-              <component :is="item.icon" :size="18" :stroke-width="1.8" />
-            </span>
+            <span class="nav-icon"><component :is="item.icon" :size="18" :stroke-width="1.8" /></span>
             <span class="nav-label">{{ item.label }}</span>
           </NuxtLink>
         </div>
@@ -246,9 +229,7 @@ const adminNavigation = [
             active-class="router-link-active"
             @click="closeMobileSidebar"
           >
-            <span class="nav-icon">
-              <component :is="item.icon" :size="18" :stroke-width="1.8" />
-            </span>
+            <span class="nav-icon"><component :is="item.icon" :size="18" :stroke-width="1.8" /></span>
             <span class="nav-label">{{ item.label }}</span>
           </NuxtLink>
         </div>
@@ -265,39 +246,15 @@ const adminNavigation = [
             active-class="router-link-active"
             @click="closeMobileSidebar"
           >
-            <span class="nav-icon">
-              <component :is="item.icon" :size="18" :stroke-width="1.8" />
-            </span>
+            <span class="nav-icon"><component :is="item.icon" :size="18" :stroke-width="1.8" /></span>
             <span class="nav-label">{{ item.label }}</span>
           </NuxtLink>
         </div>
       </template>
     </nav>
 
-    <!-- USER ACCOUNT FOOTER -->
     <div class="sidebar-bottom">
       <div class="sidebar-account-row">
-
-        <button
-          class="user-avatar-button"
-          type="button"
-          title="Account options / Log out"
-          aria-label="Open log out confirmation"
-          @click="requestLogout"
-        >
-          <span class="user-avatar">{{ userInitials }}</span>
-        </button>
-
-        <div v-if="!isCollapsed" class="user-details">
-          <strong :title="currentUser?.name || 'Guest'">
-            {{ displayUserName }}
-          </strong>
-
-          <span :title="displayUserRole">
-            {{ displayUserRole }}
-          </span>
-        </div>
-
         <button
           class="sidebar-logout-button"
           type="button"
@@ -308,12 +265,10 @@ const adminNavigation = [
           <LogOut :size="17" :stroke-width="1.9" />
           <span v-if="!isCollapsed">Log out</span>
         </button>
-
       </div>
     </div>
   </aside>
 
-  <!-- LOGOUT CONFIRMATION -->
   <Transition name="logout-dialog">
     <div
       v-if="showLogoutConfirmation"
@@ -360,8 +315,6 @@ const adminNavigation = [
 </template>
 
 <style scoped>
-/* MAIN SIDEBAR */
-
 .sidebar {
   position: fixed;
   z-index: 110;
@@ -380,8 +333,6 @@ const adminNavigation = [
 .sidebar.is-collapsed {
   width: 76px;
 }
-
-/* BRAND HEADER */
 
 .sidebar-brand-row {
   position: relative;
@@ -472,14 +423,17 @@ const adminNavigation = [
   display: none;
 }
 
-/* NAVIGATION */
-
 .sidebar-navigation {
   flex: 1;
   min-height: 0;
   padding: 10px 12px;
   overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.sidebar-navigation::-webkit-scrollbar {
+  display: none;
 }
 
 .nav-section {
@@ -530,8 +484,6 @@ const adminNavigation = [
   white-space: nowrap;
 }
 
-/* BOTTOM USER ACCOUNT */
-
 .sidebar-bottom {
   flex-shrink: 0;
   padding: 11px 13px;
@@ -541,11 +493,10 @@ const adminNavigation = [
 .sidebar-account-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 9px;
   min-width: 0;
 }
-
-/* USER AVATAR */
 
 .user-avatar-button {
   display: grid;
@@ -576,30 +527,14 @@ const adminNavigation = [
   font-weight: 800;
 }
 
-/* USER DETAILS */
-
 .user-details {
   flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.user-details strong,
-.user-details span {
-  display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .user-details strong {
   color: white;
   font-size: 10px;
-  font-weight: 700;
+  text-overflow: ellipsis;
 }
 
 .user-details span {
@@ -607,7 +542,6 @@ const adminNavigation = [
   font-size: 9px;
 }
 
-/* LOGOUT BUTTON */
 
 .sidebar-logout-button {
   display: inline-flex;
@@ -622,16 +556,19 @@ const adminNavigation = [
   color: #e4eee8;
   font-size: 10px;
   font-weight: 600;
-  white-space: nowrap;
   cursor: pointer;
 }
-
+.sidebar-bottom {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .sidebar-logout-button:hover {
   border-color: #89d7b7;
   background: rgba(137,215,183,.16);
   color: #fff;
 }
-
 .is-collapsed .sidebar-logout-button {
   width: 34px;
   height: 34px;
@@ -866,7 +803,7 @@ const adminNavigation = [
     align-items: center;
     justify-content: space-between;
     padding: 0 12px 0 16px;
-    gap: 8px;
+  gap: 8px;
   }
 
   .sidebar.is-collapsed .brand {
@@ -900,8 +837,6 @@ const adminNavigation = [
     backdrop-filter: blur(2px);
   }
 }
-
-/* REDUCED MOTION */
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
