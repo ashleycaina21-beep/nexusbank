@@ -62,6 +62,27 @@ export const useAuth = () => {
         email: 'admin@nexusbank.demo',
         password: 'Admin123!',
         role: 'System Administrator'
+      },
+      {
+        id: 100,
+        name: 'NexusBank Administrator 2',
+        email: 'admin2@nexusbank.demo',
+        password: 'Admin123!',
+        role: 'System Administrator'
+      },
+      {
+        id: 101,
+        name: 'NexusBank Administrator 3',
+        email: 'admin3@nexusbank.demo',
+        password: 'Admin123!',
+        role: 'System Administrator'
+      },
+      {
+        id: 102,
+        name: 'NexusBank Administrator 4',
+        email: 'admin4@nexusbank.demo',
+        password: 'Admin123!',
+        role: 'System Administrator'
       }
     ]
   )
@@ -165,8 +186,13 @@ export const useAuth = () => {
     // Allow seeded demo accounts to authenticate locally.
     if (demoAccount) {
       const statusById = useState<Record<number, 'Active' | 'Suspended'>>(
-        'nexusbank-admin-user-status',
-        () => ({})
+        'nexusbank-admin-user-status-v2',
+        () => ({
+          99: 'Active',
+          100: 'Active',
+          101: 'Active',
+          102: 'Active'
+        })
       )
       if (statusById.value[demoAccount.id] === 'Suspended') return false
       currentUser.value = getSafeUser(demoAccount)
@@ -207,8 +233,13 @@ export const useAuth = () => {
     if (!demoAccount) return false
 
     const statusById = useState<Record<number, 'Active' | 'Suspended'>>(
-      'nexusbank-admin-user-status',
-      () => ({})
+      'nexusbank-admin-user-status-v2',
+      () => ({
+        99: 'Active',
+        100: 'Active',
+        101: 'Active',
+        102: 'Active'
+      })
     )
     return statusById.value[demoAccount.id] !== 'Suspended'
   }

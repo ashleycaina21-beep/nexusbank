@@ -288,9 +288,12 @@ function resendLoginOtp() {
             </div>
 
             <div>
-              <span>Administrator</span>
+              <span>System administrators (all)</span>
               <p>admin@nexusbank.demo</p>
-              <p>Admin123!</p>
+              <p>admin2@nexusbank.demo</p>
+              <p>admin3@nexusbank.demo</p>
+              <p>admin4@nexusbank.demo</p>
+              <p>Password: Admin123!</p>
             </div>
           </div>
 

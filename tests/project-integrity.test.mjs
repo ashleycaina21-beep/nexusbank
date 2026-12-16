@@ -114,10 +114,21 @@ test('admin demo credentials pass client validation and match the mock server ac
   const serverAccounts = read('server/utils/authStore.ts')
   const login = read('app/pages/login.vue')
 
-  for (const source of [auth, serverAccounts, login]) {
-    assert.match(source, /admin@nexusbank\.demo/)
-    assert.match(source, /Admin123!/)
+  for (const email of [
+    'admin@nexusbank.demo',
+    'admin2@nexusbank.demo',
+    'admin3@nexusbank.demo',
+    'admin4@nexusbank.demo'
+  ]) {
+    for (const source of [auth, serverAccounts, login]) {
+      assert.ok(source.includes(email), `${email} should be available in ${source}`)
+    }
   }
+  assert.match(auth, /role: 'System Administrator'/)
+  assert.match(serverAccounts, /role: 'System Administrator'/)
+  assert.match(auth, /Admin123!/)
+  assert.match(serverAccounts, /Admin123!/)
+  assert.match(login, /Password: Admin123!/)
   assert.match(auth, /function verifyCredentials/)
 })
 
