@@ -29,11 +29,13 @@ const otpInput = ref('')
 const otpError = ref('')
 
 onMounted(() => {
-  document.body.classList.add('auth-static-page')
+  document.body.classList.add('register-static-page')
+  document.documentElement.classList.add('register-static-page')
 })
 
 onUnmounted(() => {
-  document.body.classList.remove('auth-static-page')
+  document.body.classList.remove('register-static-page')
+  document.documentElement.classList.remove('register-static-page')
 })
 
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/
@@ -136,14 +138,9 @@ function resendRegistrationOtp() {
 
       <NuxtLink to="/" class="brand">
         <span class="brand-logo">N</span>
-        <span class="brand-name">NexusBank</span>
       </NuxtLink>
 
       <div class="welcome-content">
-
-        <span class="welcome-badge">
-          NEXUSBANK
-        </span>
 
         <h1>
           Start managing
@@ -210,6 +207,8 @@ function resendRegistrationOtp() {
                 type="text"
                 placeholder="Enter your full name"
                 autocomplete="name"
+                required
+                aria-required="true"
                 :class="{ 'input-error': nameError }"
                 @input="clearNameError"
               />
@@ -231,6 +230,8 @@ function resendRegistrationOtp() {
                 type="email"
                 placeholder="Enter your email address"
                 autocomplete="email"
+                required
+                aria-required="true"
                 :class="{ 'input-error': emailError }"
                 @input="clearEmailError"
               />
@@ -254,6 +255,8 @@ function resendRegistrationOtp() {
                   :type="showPassword ? 'text' : 'password'"
                   placeholder="Create a password"
                   autocomplete="new-password"
+                  required
+                  aria-required="true"
                   :class="{ 'input-error': passwordError }"
                   @input="clearPasswordError"
                 />
@@ -844,6 +847,19 @@ function resendRegistrationOtp() {
 </style>
 
 <style>
+html.register-static-page {
+  height: 100dvh;
+  overflow: clip;
+}
+
+body.register-static-page,
+body.register-static-page #__nuxt {
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .register-page {
   height: 100vh;
   height: 100dvh;
@@ -895,6 +911,9 @@ function resendRegistrationOtp() {
   .register-page {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 76px minmax(0, 1fr);
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
   }
 
   .register-page > .welcome-panel {
@@ -909,11 +928,14 @@ function resendRegistrationOtp() {
   .register-page > .register-panel {
     min-height: 0;
     padding: 10px 16px;
+    overflow: hidden;
   }
 
   .register-page .register-content {
-    align-items: flex-start;
+    align-items: center;
+    min-height: 0;
     padding: 0;
+    overflow: hidden;
   }
 
   .register-page .register-card {
@@ -927,5 +949,61 @@ function resendRegistrationOtp() {
   .register-page .form-group input { height: 38px; }
   .register-page .password-hint,
   .register-page .card-security { display: none; }
+}
+
+@media (max-width: 760px) and (max-height: 520px) {
+  .register-page {
+    grid-template-rows: 60px minmax(0, 1fr);
+  }
+
+  .register-page > .welcome-panel {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .register-page > .register-panel {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .register-page .register-card {
+    padding: 8px 12px;
+  }
+
+  .register-page .register-heading {
+    margin-bottom: 6px;
+  }
+
+  .register-page .register-heading h2 {
+    font-size: 19px;
+  }
+
+  .register-page .form-group {
+    gap: 3px;
+    margin-bottom: 5px;
+  }
+
+  .register-page .form-group input {
+    height: 34px;
+  }
+
+  .register-page .register-button {
+    height: 40px;
+  }
+
+  .register-page .login-text {
+    margin-top: 8px;
+  }
+}
+
+.login-page .welcome-content h1,
+.register-page .welcome-content h1 {
+  font-family: var(--font-primary, 'DM Sans', sans-serif);
+  font-size: clamp(32px, 3.4vw, 48px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+  text-align: left;
+  color: #fff;
 }
 </style>

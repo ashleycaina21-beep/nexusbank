@@ -205,11 +205,6 @@ const chartWithdrawalTotal = computed(() =>
     <!-- WELCOME SECTION -->
     <section class="welcome-panel">
       <div class="welcome-copy">
-        <span class="eyebrow">
-          <span class="eyebrow-dot"></span>
-          MEMBER OVERVIEW
-        </span>
-
         <h1>
           Good to see you,
           <em>{{ currentUser?.name?.split(' ')[0] || 'there' }}</em>.
@@ -348,8 +343,7 @@ const chartWithdrawalTotal = computed(() =>
     <section class="content-section">
       <div class="section-heading">
         <div>
-          <span class="section-kicker">YOUR ORGANIZATIONS</span>
-          <h2>My group wallets</h2>
+          <h2>My Group Wallets</h2>
           <p>Quick access to the groups you're part of.</p>
         </div>
 
@@ -431,8 +425,7 @@ const chartWithdrawalTotal = computed(() =>
     <section class="content-section analytics-section">
       <div class="section-heading analytics-heading">
         <div>
-          <span class="section-kicker">FINANCIAL INSIGHTS</span>
-          <h2>Financial overview</h2>
+          <h2>Financial Overview</h2>
           <p>
             Completed personal wallet transactions for the selected period.
           </p>
@@ -534,8 +527,7 @@ const chartWithdrawalTotal = computed(() =>
     <section class="content-section">
       <div class="section-heading">
         <div>
-          <span class="section-kicker">LATEST RECORDS</span>
-          <h2>Recent activity</h2>
+          <h2>Recent Activity</h2>
           <p>Your latest personal and group transactions in one view.</p>
         </div>
 
@@ -671,8 +663,8 @@ const chartWithdrawalTotal = computed(() =>
   color: #19352e;
   font-family: var(--font-display);
   font-size: clamp(27px, 3vw, 38px);
-  font-weight: 600;
-  letter-spacing: -.8px;
+  font-weight: 700;
+  letter-spacing: -.5px;
   line-height: 1.15;
 }
 
@@ -956,12 +948,13 @@ const chartWithdrawalTotal = computed(() =>
 }
 
 .section-heading h2 {
-  margin: 6px 0 4px;
+  margin: 0 0 4px;
   color: #203b30;
   font-family: var(--font-display);
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.5px;
+  line-height: 1.15;
 }
 
 .section-heading p {
@@ -1640,7 +1633,12 @@ const chartWithdrawalTotal = computed(() =>
   }
 
   .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+
+  .personal-card {
+    grid-column: 1 / -1;
   }
 
   .summary-card {

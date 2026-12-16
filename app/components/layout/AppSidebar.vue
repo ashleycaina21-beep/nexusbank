@@ -11,7 +11,6 @@ import {
   ArrowUpFromLine,
   ArrowLeftRight,
   Users,
-  UserRound,
   HandCoins,
   FileText,
   CircleHelp,
@@ -28,12 +27,11 @@ const {
   isCollapsed,
   isMobileOpen,
   isHoverExpanded,
-  toggleSidebar,
   closeMobileSidebar
 } = useSidebar()
 
 const isVisuallyCollapsed = computed(() =>
-  isCollapsed.value && !isHoverExpanded.value
+  isCollapsed.value && !isHoverExpanded.value && !isMobileOpen.value
 )
 
 const isAdminSection = computed(() =>
@@ -57,7 +55,7 @@ function requestLogout() {
 }
 
 function handleSidebarMouseEnter() {
-  if (!isCollapsed.value || isMobileOpen.value || typeof window === 'undefined') return
+  if (isMobileOpen.value || typeof window === 'undefined') return
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     isHoverExpanded.value = true
   }
@@ -65,11 +63,6 @@ function handleSidebarMouseEnter() {
 
 function handleSidebarMouseLeave() {
   isHoverExpanded.value = false
-}
-
-function handleSidebarToggle() {
-  isHoverExpanded.value = false
-  toggleSidebar()
 }
 
 function cancelLogout() {
@@ -102,10 +95,6 @@ const groupNavigation = [
     to: '/groups/withdrawal-requests',
     icon: ArrowUpFromLine
   }
-]
-
-const accountNavigation = [
-  { label: 'Profile', to: '/profile', icon: UserRound }
 ]
 
 const adminNavigation = [
@@ -152,26 +141,6 @@ const adminNavigation = [
           </span>
         </div>
       </NuxtLink>
-
-      <button
-        class="sidebar-toggle"
-        type="button"
-        :aria-label="isVisuallyCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
-        :title="isVisuallyCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
-        @click="handleSidebarToggle"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="m15 18-6-6 6-6" />
-          <path d="M20 4v16" />
-        </svg>
-      </button>
 
       <button
         class="mobile-close"
@@ -255,22 +224,6 @@ const adminNavigation = [
           </NuxtLink>
         </div>
 
-        <div class="nav-section">
-          <p class="nav-heading">ACCOUNT</p>
-
-          <NuxtLink
-            v-for="item in accountNavigation"
-            :key="item.label"
-            :to="item.to"
-            class="nav-link"
-            :title="isVisuallyCollapsed ? item.label : undefined"
-            active-class="router-link-active"
-            @click="closeMobileSidebar"
-          >
-            <span class="nav-icon"><component :is="item.icon" :size="18" :stroke-width="1.8" /></span>
-            <span class="nav-label">{{ item.label }}</span>
-          </NuxtLink>
-        </div>
       </template>
     </nav>
 
@@ -279,12 +232,12 @@ const adminNavigation = [
         <button
           class="sidebar-logout-button"
           type="button"
-          title="Log out"
-          aria-label="Log out"
+          title="Logout"
+          aria-label="Logout"
           @click="requestLogout"
         >
           <LogOut :size="17" :stroke-width="1.9" />
-          <span v-if="!isVisuallyCollapsed">Log out</span>
+          <span v-if="!isVisuallyCollapsed">Logout</span>
         </button>
       </div>
     </div>
@@ -409,7 +362,6 @@ const adminNavigation = [
   letter-spacing: 0.7px;
 }
 
-.sidebar-toggle,
 .mobile-close {
   width: 26px;
   height: 26px;
@@ -424,20 +376,9 @@ const adminNavigation = [
   cursor: pointer;
 }
 
-.sidebar-toggle:hover,
 .mobile-close:hover {
   background: #29483e;
   color: white;
-}
-
-.sidebar-toggle svg {
-  width: 17px;
-  height: 17px;
-  transition: transform 0.28s ease;
-}
-
-.is-collapsed .sidebar-toggle svg {
-  transform: rotate(180deg);
 }
 
 .mobile-close {
@@ -482,7 +423,7 @@ const adminNavigation = [
   text-decoration: none;
   font-family: var(--font-primary);
   font-size: 12px;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, gap 0.28s ease;
 }
 
 .nav-link:hover,
@@ -501,114 +442,77 @@ const adminNavigation = [
 }
 
 .nav-label {
+  max-width: 180px;
   overflow: hidden;
+  opacity: 1;
   white-space: nowrap;
+  transition: max-width 0.28s ease, opacity 0.18s ease;
 }
 
 .sidebar-bottom {
   flex-shrink: 0;
-  padding: 11px 13px;
+  padding: 12px 13px;
   border-top: 1px solid #315047;
 }
 
 .sidebar-account-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 9px;
+  justify-content: stretch;
   min-width: 0;
 }
 
-.user-avatar-button {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-}
-
-.user-avatar-button:focus-visible {
-  outline: 2px solid #89d7b7;
-  outline-offset: 3px;
-}
-
-.user-avatar {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: #89d7b7;
-  color: #19352e;
-  font-size: 10px;
-  font-weight: 800;
-}
-
-.user-details {
-  flex: 1;
-}
-
-.user-details strong {
-  color: white;
-  font-size: 10px;
-  text-overflow: ellipsis;
-}
-
-.user-details span {
-  color: #adc2b8;
-  font-size: 9px;
-}
-
-
 .sidebar-logout-button {
-  display: inline-flex;
+  width: 100%;
+  min-height: 42px;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  flex-shrink: 0;
-  padding: 7px 8px;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 13px;
   border: 1px solid rgba(255,255,255,.16);
   border-radius: 8px;
   background: rgba(255,255,255,.06);
   color: #e4eee8;
-  font-size: 10px;
+  font-family: var(--font-primary);
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
-.sidebar-bottom {
-  min-height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+
 .sidebar-logout-button:hover {
   border-color: #89d7b7;
   background: rgba(137,215,183,.16);
   color: #fff;
 }
+
+.sidebar-logout-button:focus-visible {
+  outline: 2px solid #89d7b7;
+  outline-offset: 2px;
+}
+
 .is-collapsed .sidebar-logout-button {
   width: 34px;
   height: 34px;
+  min-height: 34px;
+  justify-content: center;
   padding: 0;
 }
 
 /* COLLAPSED DESKTOP */
 
 .is-collapsed .sidebar-brand-row {
-  min-height: 88px;
-  align-items: flex-start;
+  min-height: 72px;
+  align-items: center;
   justify-content: center;
-  padding: 9px 0 0;
+  padding: 0;
 }
 
 .is-collapsed .brand {
   flex: 1;
-  height: 44px;
-  align-items: flex-start;
+  height: auto;
+  align-items: center;
   justify-content: center;
 }
 
@@ -620,27 +524,13 @@ const adminNavigation = [
 }
 
 .is-collapsed .brand-text,
-.is-collapsed .nav-heading,
-.is-collapsed .nav-label,
-.is-collapsed .user-details {
+.is-collapsed .nav-heading {
   display: none;
 }
 
-.is-collapsed .sidebar-toggle {
-  position: absolute;
-  z-index: 2;
-  left: calc(50% - 10px);
-  right: auto;
-  top: 58px;
-  width: 20px;
-  height: 22px;
-  border-radius: 6px;
-  background: #29483e;
-}
-
-.is-collapsed .sidebar-toggle svg {
-  width: 14px;
-  height: 14px;
+.is-collapsed .nav-label {
+  max-width: 0;
+  opacity: 0;
 }
 
 .is-collapsed .sidebar-navigation {
@@ -649,6 +539,7 @@ const adminNavigation = [
 
 .is-collapsed .nav-link {
   justify-content: center;
+  gap: 0;
   padding: 8px 0;
 }
 
@@ -662,13 +553,6 @@ const adminNavigation = [
 
 .is-collapsed .sidebar-account-row {
   justify-content: center;
-  gap: 0;
-}
-
-.is-collapsed .user-avatar {
-  width: 40px;
-  height: 40px;
-  font-size: 11px;
 }
 
 /* LOGOUT CONFIRMATION */
@@ -814,9 +698,13 @@ const adminNavigation = [
 
   .sidebar.is-collapsed .brand-text,
   .sidebar.is-collapsed .nav-heading,
-  .sidebar.is-collapsed .nav-label,
   .sidebar.is-collapsed .user-details {
     display: flex;
+  }
+
+  .sidebar.is-collapsed .nav-label {
+    max-width: 180px;
+    opacity: 1;
   }
 
   .sidebar.is-collapsed .sidebar-brand-row {
@@ -831,12 +719,9 @@ const adminNavigation = [
     flex: 1;
   }
 
-  .sidebar.is-collapsed .sidebar-toggle {
-    display: none;
-  }
-
   .sidebar.is-collapsed .nav-link {
     justify-content: flex-start;
+    gap: 11px;
     padding: 8px 10px;
   }
 

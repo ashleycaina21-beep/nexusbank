@@ -1,7 +1,7 @@
 export const useSidebar = () => {
   const isCollapsed = useState<boolean>(
     'nexus-sidebar-collapsed',
-    () => false
+    () => true
   )
 
   const isMobileOpen = useState<boolean>(

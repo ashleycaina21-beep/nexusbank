@@ -223,19 +223,6 @@ function getTransactionStatusClass(status: string) {
 
       <article class="overview-card">
         <div class="card-top">
-          <span class="card-label">Net Transaction Total</span>
-          <span class="card-icon">₱</span>
-        </div>
-
-        <strong class="card-value">
-          {{ formatCurrency(totalContributions - totalWithdrawals) }}
-        </strong>
-
-        <p>Contributions less withdrawals</p>
-      </article>
-
-      <article class="overview-card">
-        <div class="card-top">
           <span class="card-label">Collected Contributions</span>
           <span class="card-icon">↗</span>
         </div>

@@ -58,6 +58,32 @@ const { isCollapsed, isHoverExpanded } = useSidebar()
   padding: 24px 30px;
 }
 
+.admin-shell .admin-eyebrow {
+  display: block;
+  margin: 0 0 7px;
+  color: #438d75;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.admin-shell .page-content .summary-grid .summary-card h2 {
+  color: #19352e;
+  font-family: var(--font-primary) !important;
+  font-size: 32px !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+
+.admin-shell .page-content .summary-grid .summary-card p {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
 @media (max-width: 1100px) {
   .admin-shell .page-content {
     padding: 22px 20px;
@@ -81,6 +107,12 @@ const { isCollapsed, isHoverExpanded } = useSidebar()
     padding: 20px 16px;
   }
 
+}
+
+@media (max-width: 600px) {
+  .admin-shell .page-content .summary-grid .summary-card h2 {
+    font-size: 26px !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

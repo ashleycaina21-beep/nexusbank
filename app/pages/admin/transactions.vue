@@ -78,7 +78,7 @@ function closeDetails() {
     <!-- PAGE HEADING -->
     <section class="page-heading">
       <div>
-        <p class="eyebrow">ADMINISTRATION</p>
+        <span class="admin-eyebrow">ADMINISTRATION</span>
         <h1>Transactions</h1>
         <p class="page-description">
           Monitor and review transaction records across NexusBank.
@@ -477,8 +477,10 @@ function closeDetails() {
 
 .total-amount-panel > strong {
   color: #19352e;
-  font-size: 22px;
+  font-size: 30px;
   font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -858,7 +860,7 @@ tbody tr:hover {
   }
 
   .total-amount-panel > strong {
-    font-size: 20px;
+    font-size: 24px;
   }
 
   .transaction-modal {

@@ -109,7 +109,7 @@ test('administrator pages are protected by the admin route middleware', () => {
   }
 })
 
-test('admin demo credentials pass client validation and match the mock server account', () => {
+test('administrator demo accounts remain in mock auth data but are hidden from login UI', () => {
   const auth = read('app/composables/useAuth.ts')
   const serverAccounts = read('server/utils/authStore.ts')
   const login = read('app/pages/login.vue')
@@ -120,15 +120,17 @@ test('admin demo credentials pass client validation and match the mock server ac
     'admin3@nexusbank.demo',
     'admin4@nexusbank.demo'
   ]) {
-    for (const source of [auth, serverAccounts, login]) {
+    for (const source of [auth, serverAccounts]) {
       assert.ok(source.includes(email), `${email} should be available in ${source}`)
     }
+    assert.ok(!login.includes(email), `${email} should not be displayed on the login page`)
   }
   assert.match(auth, /role: 'System Administrator'/)
   assert.match(serverAccounts, /role: 'System Administrator'/)
   assert.match(auth, /Admin123!/)
   assert.match(serverAccounts, /Admin123!/)
-  assert.match(login, /Password: Admin123!/)
+  assert.doesNotMatch(login, /Admin123!|Nexus123!/)
+  assert.doesNotMatch(login, /Password: Admin123!/)
   assert.match(auth, /function verifyCredentials/)
 })
 
@@ -311,7 +313,10 @@ test('group overview includes required insights without a separate analytics tab
   const overview = read('app/pages/groups/[id]/index.vue')
 
   assert.doesNotMatch(navigation, /label: 'Analytics'/)
-  assert.match(overview, /Net Transaction Total/)
+  assert.doesNotMatch(overview, /Net Transaction Total/)
+  assert.match(overview, /const totalContributions = computed/)
+  assert.match(overview, /const totalWithdrawals = computed/)
+  assert.match(overview, /const availableBalance = computed/)
   assert.match(overview, /Remaining Collection/)
   assert.match(overview, /Contribution Collection/)
   assert.match(overview, /Recent Group Transactions/)
@@ -593,10 +598,13 @@ test('auth screens stay fixed without footers while landing retains its footer',
   }
   for (const page of [login, register]) {
     assert.match(page, /height: 100dvh;/)
-    assert.match(page, /auth-static-page/)
     assert.doesNotMatch(page, /position:\s*sticky/)
     assert.doesNotMatch(page, /height:auto; min-height:100dvh; overflow:auto/)
   }
+  assert.match(login, /auth-static-page/)
+  assert.match(register, /register-static-page/)
+  assert.match(register, /overflow: clip;/)
+  assert.doesNotMatch(register, /overflow-y:\s*auto/)
 })
 
 test('dashboard uses Lucide icons and preserves balance divider and period dropdown affordance', () => {

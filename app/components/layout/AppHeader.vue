@@ -4,16 +4,20 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 
 import { useAuth } from '~/composables/useAuth'
 import { useSidebar } from '~/composables/useSidebar'
+import { useToast } from '~/composables/useToast'
 
 const { currentUser } = useAuth()
 const route = useRoute()
 
 const { toggleMobileSidebar } = useSidebar()
+const toast = useToast()
 
 const profileDestination = computed(() => route.path.startsWith('/admin') ? '/admin/settings' : '/profile')
-const profileLabel = computed(() => route.path.startsWith('/admin') ? 'Administrator user management' : 'Open profile')
+const profileLabel = computed(() => route.path.startsWith('/admin') ? 'Administrator user management' : 'My Profile')
 
 const isScrolled = ref(false)
+const notificationToastActive = ref(false)
+let notificationToastTimeout: ReturnType<typeof setTimeout> | undefined
 
 function handleScroll() {
   isScrolled.value = window.scrollY > 20
@@ -26,6 +30,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
+  if (notificationToastTimeout) clearTimeout(notificationToastTimeout)
 })
 
 const userInitials = computed(() => {
@@ -79,6 +84,21 @@ const today = new Intl.DateTimeFormat('en-PH', {
   month: 'long',
   day: 'numeric'
 }).format(new Date())
+
+function showNotifications() {
+  if (notificationToastActive.value) return
+
+  notificationToastActive.value = true
+  toast.info(
+    'Notifications',
+    "You're all caught up! No new notifications.",
+    4200
+  )
+  notificationToastTimeout = setTimeout(() => {
+    notificationToastActive.value = false
+    notificationToastTimeout = undefined
+  }, 4200)
+}
 </script>
 
 <template>
@@ -131,6 +151,7 @@ const today = new Intl.DateTimeFormat('en-PH', {
         type="button"
         aria-label="Notifications"
         title="Notifications"
+        @click="showNotifications"
       >
         <svg
           viewBox="0 0 24 24"
@@ -143,8 +164,6 @@ const today = new Intl.DateTimeFormat('en-PH', {
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
           <path d="M10 21h4" />
         </svg>
-
-        <span class="notification-dot"></span>
       </button>
 
       <div class="header-divider"></div>
@@ -341,23 +360,6 @@ const today = new Intl.DateTimeFormat('en-PH', {
 .is-scrolled .header-icon:hover {
   background: rgba(137, 215, 183, 0.18);
   border-color: rgba(137, 215, 183, 0.4);
-}
-
-/* NOTIFICATION DOT */
-
-.notification-dot {
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  width: 7px;
-  height: 7px;
-  border: 1.5px solid #fff;
-  border-radius: 50%;
-  background: #e68b58;
-}
-
-.is-scrolled .notification-dot {
-  border-color: #23483d;
 }
 
 /* DIVIDER */

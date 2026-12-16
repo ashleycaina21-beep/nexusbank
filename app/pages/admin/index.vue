@@ -135,7 +135,7 @@ function clearFeedback() {
   <div class="admin-dashboard">
     <div class="page-heading">
       <div>
-        <p class="eyebrow">ADMINISTRATION</p>
+        <span class="admin-eyebrow">ADMINISTRATION</span>
         <h1>Dashboard</h1>
         <p class="page-description">
           Overview of NexusBank accounts, groups, transactions, and reported issues.
@@ -161,14 +161,6 @@ function clearFeedback() {
       >
         ×
       </AppButton>
-    </div>
-
-    <div class="demo-notice">
-      <span class="notice-icon">i</span>
-      <p>
-        <strong>Demo administration view.</strong>
-        Information and account actions shown here use frontend mock data only.
-      </p>
     </div>
 
     <section class="summary-grid">
@@ -509,7 +501,6 @@ function clearFeedback() {
   font-weight: 700;
 }
 
-.demo-notice,
 .feedback-message {
   display: flex;
   align-items: center;
@@ -518,27 +509,6 @@ function clearFeedback() {
   margin-bottom: 18px;
   border-radius: 9px;
   font-size: 11px;
-}
-
-.demo-notice {
-  border: 1px solid #dce8f4;
-  background: #f1f6fb;
-  color: #4d6c8b;
-}
-
-.demo-notice p {
-  margin: 0;
-}
-
-.notice-icon {
-  display: grid;
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: 50%;
-  background: #dceafa;
-  font-weight: 800;
 }
 
 .feedback-message {
@@ -579,14 +549,17 @@ function clearFeedback() {
 .mini-label {
   display: block;
   color: #829087;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .mini-summary strong {
   display: block;
   margin-top: 7px;
   color: #19352e;
-  font-size: 18px;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 
 .dashboard-columns {
@@ -909,6 +882,10 @@ tbody tr:last-child td {
 
   .secondary-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mini-summary strong {
+    font-size: 23px;
   }
 
   .content-panel {

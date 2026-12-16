@@ -29,10 +29,12 @@ const otpError = ref('')
 
 onMounted(() => {
   document.body.classList.add('auth-static-page')
+  document.documentElement.classList.add('login-static-page')
 })
 
 onUnmounted(() => {
   document.body.classList.remove('auth-static-page')
+  document.documentElement.classList.remove('login-static-page')
 })
 
 function clearEmailError() {
@@ -121,18 +123,11 @@ function resendLoginOtp() {
 
       <NuxtLink to="/" class="brand">
         <span class="brand-logo">N</span>
-        <span class="brand-name">NexusBank</span>
       </NuxtLink>
 
       <div class="welcome-content">
-        <span class="welcome-badge">
-          NexusBank
-        </span>
-
         <h1>
-          Welcome back to your
-          <br />
-          shared wallet.
+          Welcome back to your shared wallet.
         </h1>
 
         <p>
@@ -178,8 +173,10 @@ function resendLoginOtp() {
                 id="email"
                 v-model.trim="email"
                 type="email"
-                placeholder="ashley@carsu.edu.ph"
+                placeholder="Enter your email address"
                 autocomplete="email"
+                required
+                aria-required="true"
                 :class="{ 'input-error': emailError }"
                 @input="clearEmailError"
               />
@@ -200,6 +197,8 @@ function resendLoginOtp() {
                   :type="showPassword ? 'text' : 'password'"
                   placeholder="Enter your password"
                   autocomplete="current-password"
+                  required
+                  aria-required="true"
                   :class="{ 'input-error': passwordError }"
                   @input="clearPasswordError"
                 />
@@ -276,26 +275,6 @@ function resendLoginOtp() {
             </button>
 
           </form>
-
-          <!-- DEMO ACCOUNTS -->
-          <div class="demo-login-hint">
-            <strong>Demo account credentials</strong>
-
-            <div>
-              <span>Member</span>
-              <p>ashley@nexusbank.demo</p>
-              <p>Nexus123!</p>
-            </div>
-
-            <div>
-              <span>System administrators (all)</span>
-              <p>admin@nexusbank.demo</p>
-              <p>admin2@nexusbank.demo</p>
-              <p>admin3@nexusbank.demo</p>
-              <p>admin4@nexusbank.demo</p>
-              <p>Password: Admin123!</p>
-            </div>
-          </div>
 
           <!-- SIGN UP -->
           <div class="signup-text">
@@ -805,6 +784,11 @@ function resendLoginOtp() {
 </style>
 
 <style>
+html.login-static-page {
+  height: 100dvh;
+  overflow: clip;
+}
+
 .login-page {
   height: 100vh;
   height: 100dvh;
@@ -856,6 +840,9 @@ function resendLoginOtp() {
   .login-page {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 76px minmax(0, 1fr);
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
   }
 
   .login-page > .welcome-panel {
@@ -870,16 +857,86 @@ function resendLoginOtp() {
   .login-page > .login-panel {
     min-height: 0;
     padding: 10px 16px;
+    overflow: hidden;
   }
 
   .login-page .login-content {
-    align-items: flex-start;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
     padding: 0;
+    overflow: hidden;
   }
 
   .login-page .login-card {
     padding: 16px 18px;
   }
+}
+
+@media (max-width: 760px) and (max-height: 520px) {
+  .login-page {
+    grid-template-rows: 60px minmax(0, 1fr);
+  }
+
+  .login-page > .welcome-panel {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .login-page > .login-panel {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .login-page .login-card {
+    padding: 10px 14px;
+  }
+
+  .login-page .login-heading {
+    margin-bottom: 8px;
+  }
+
+  .login-page .login-heading h2 {
+    margin-top: 6px;
+    font-size: 21px;
+  }
+
+  .login-page .login-heading p {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .login-page .form-group {
+    gap: 4px;
+    margin-bottom: 7px;
+  }
+
+  .login-page .form-group input {
+    height: 36px;
+  }
+
+  .login-page .form-options {
+    margin: 8px 0 10px;
+  }
+
+  .login-page .login-button {
+    height: 40px;
+  }
+
+  .login-page .signup-text {
+    margin-top: 10px;
+  }
+}
+
+.login-page .welcome-content h1,
+.register-page .welcome-content h1 {
+  font-family: var(--font-primary, 'DM Sans', sans-serif);
+  font-size: clamp(32px, 3.4vw, 48px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+  text-align: left;
+  color: #fff;
 
   .login-page .demo-login-hint {
     display: none;
