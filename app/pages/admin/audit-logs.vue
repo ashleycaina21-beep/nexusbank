@@ -142,6 +142,7 @@ function actionClass(actionType: string) {
     <!-- PAGE HEADING -->
     <section class="page-heading">
       <div>
+        <span class="admin-eyebrow">ADMINISTRATION</span>
         <h1>Audit Logs</h1>
         <p>
           Trace important activities and administrative actions across NexusBank.
@@ -429,7 +430,7 @@ function actionClass(actionType: string) {
   margin: 0 0 7px;
   color: #19352e;
   font-size: 26px;
-  font-weight: 750;
+  font-weight: 800;
   letter-spacing: -0.5px;
 }
 

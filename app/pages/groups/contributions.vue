@@ -1349,9 +1349,21 @@ function getInitials(name: string) {
 .main-grid {
   display: grid;
   grid-template-columns: minmax(260px, .75fr) minmax(0, 1.25fr);
-  align-items: start;
+  grid-auto-rows: minmax(0, 1fr);
+  align-items: stretch;
   gap: 15px;
   margin-top: 15px;
+}
+
+.members-card {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.members-card .section-heading,
+.members-card .toolbar {
+  flex-shrink: 0;
 }
 
 .form-group {
@@ -1515,6 +1527,20 @@ function getInitials(name: string) {
 .transaction-list {
   display: flex;
   flex-direction: column;
+}
+
+.members-card .member-list {
+  min-height: 0;
+  max-height: 360px;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.members-card .member-list::-webkit-scrollbar {
+  display: none;
 }
 
 .member-row {

@@ -1,11 +1,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { useAuth } from '~/composables/useAuth'
-
 definePageMeta({ layout: false })
-
-const { isLoggedIn } = useAuth()
 
 const isScrolled = ref(false)
 
@@ -95,11 +91,8 @@ const features = [
           personal wallet activity in one organized place.
         </p>
 
-        <NuxtLink
-          :to="isLoggedIn ? '/dashboard' : '/register'"
-          class="get-started"
-        >
-          {{ isLoggedIn ? 'Go to Dashboard' : 'Get Started' }}
+        <NuxtLink to="/login" class="get-started">
+          Get Started
           <span>→</span>
         </NuxtLink>
 
@@ -222,8 +215,8 @@ const features = [
         and review withdrawal requests through member approvals.
       </p>
 
-      <NuxtLink to="/register" class="get-started">
-        Create your demo account →
+      <NuxtLink to="/login" class="get-started">
+        Create Account →
       </NuxtLink>
 
     </section>
@@ -750,7 +743,7 @@ const features = [
 
 .landing-footer {
   width: 100%;
-  padding: 17px 0;
+  padding: 10px 0;
 
   background: #ffffff;
   border-top: 1px solid #e7ece8;
@@ -758,7 +751,7 @@ const features = [
 
 .footer-inner {
   width: min(1080px, calc(100% - 64px));
-  min-height: 36px;
+  min-height: 32px;
   margin: 0 auto;
 
   display: flex;
@@ -900,22 +893,21 @@ const features = [
   }
 
   .landing-footer {
-    padding: 17px 0;
+    padding: 10px 0;
   }
 
   .footer-inner {
-    width: calc(100% - 40px);
-
-    align-items: flex-start;
+    width: calc(100% - 32px);
+    align-items: center;
     flex-direction: column;
-    gap: 13px;
+    gap: 8px;
   }
 
   .footer-copyright {
-    flex-wrap: wrap;
-    gap: 7px;
-
-    font-size: 9px;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
   }
 
   .footer-disclaimer {
@@ -953,6 +945,12 @@ const features = [
 
 <style>
 /* Landing navigation keeps the same light appearance before and after scrolling. */
+@media (max-width: 320px) {
+  html:has(.landing-page) body {
+    min-width: 0;
+  }
+}
+
 .landing-nav.nav-scrolled { background:rgba(255,255,255,.97) !important; border-bottom-color:#e8eee9 !important; }
 .landing-nav.nav-scrolled .brand, .landing-nav.nav-scrolled .nav-center a, .landing-nav.nav-scrolled .login-link { color:#203a30 !important; }
 .landing-nav.nav-scrolled .signup-link { background:#19382e !important; color:#fff !important; }

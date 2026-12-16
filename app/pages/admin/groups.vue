@@ -70,7 +70,7 @@ function closeDetails() {
     <!-- PAGE HEADING -->
     <section class="page-heading">
       <div>
-        <span class="page-eyebrow">ADMINISTRATION</span>
+        <span class="admin-eyebrow">ADMINISTRATION</span>
         <h1>Group Monitoring</h1>
         <p>Monitor registered groups and their operational status.</p>
       </div>
@@ -381,7 +381,7 @@ function closeDetails() {
   margin: 0 0 7px;
   color: #203b33;
   font-size: 26px;
-  font-weight: 750;
+  font-weight: 800;
   letter-spacing: -0.6px;
 }
 

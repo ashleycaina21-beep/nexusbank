@@ -152,7 +152,7 @@ function exportUsers() {
   <div class="users-page">
     <div class="page-heading">
       <div>
-        <p class="eyebrow">ADMINISTRATION</p>
+        <span class="admin-eyebrow">ADMINISTRATION</span>
         <h1>User Management</h1>
         <p class="page-description">
           View, search, and manage NexusBank user accounts.
@@ -180,14 +180,6 @@ function exportUsers() {
       >
         ×
       </AppButton>
-    </div>
-
-    <div class="demo-notice">
-      <span class="notice-icon">i</span>
-      <p>
-        Account status changes are demonstrations using frontend mock data.
-        They do not suspend or modify real accounts.
-      </p>
     </div>
 
     <section class="summary-grid">
@@ -462,7 +454,6 @@ function exportUsers() {
   font-size: 12px;
 }
 
-.demo-notice,
 .feedback-message {
   display: flex;
   align-items: center;
@@ -471,27 +462,6 @@ function exportUsers() {
   margin-bottom: 18px;
   border-radius: 9px;
   font-size: 11px;
-}
-
-.demo-notice {
-  border: 1px solid #dce8f4;
-  background: #f1f6fb;
-  color: #4d6c8b;
-}
-
-.demo-notice p {
-  margin: 0;
-}
-
-.notice-icon {
-  display: grid;
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: 50%;
-  background: #dceafa;
-  font-weight: 800;
 }
 
 .feedback-message {

@@ -46,6 +46,27 @@ export const demoUsers: DemoAccount[] = [
     email: 'admin@nexusbank.demo',
     password: 'Admin123!',
     role: 'System Administrator'
+  },
+  {
+    id: 100,
+    name: 'NexusBank Administrator 2',
+    email: 'admin2@nexusbank.demo',
+    password: 'Admin123!',
+    role: 'System Administrator'
+  },
+  {
+    id: 101,
+    name: 'NexusBank Administrator 3',
+    email: 'admin3@nexusbank.demo',
+    password: 'Admin123!',
+    role: 'System Administrator'
+  },
+  {
+    id: 102,
+    name: 'NexusBank Administrator 4',
+    email: 'admin4@nexusbank.demo',
+    password: 'Admin123!',
+    role: 'System Administrator'
   }
 ]
 

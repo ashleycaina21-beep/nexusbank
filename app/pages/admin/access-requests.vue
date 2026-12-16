@@ -118,6 +118,7 @@ function statusClass(status: string) {
   <div class="admin-page access-page">
     <div class="page-heading">
       <div>
+        <span class="admin-eyebrow">ADMINISTRATION</span>
         <h1>Access Requests</h1>
         <p>Review and manage requests related to user account access.</p>
       </div>
@@ -379,7 +380,7 @@ function statusClass(status: string) {
 .page-heading h1 {
   margin: 0 0 6px;
   font-size: 26px;
-  font-weight: 750;
+  font-weight: 800;
 }
 
 .page-heading p,
