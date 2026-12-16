@@ -1,37 +1,16 @@
-# Environment and credentials
-/frontend/.env
+node_modules/
+.nuxt/
+.output/
+dist/
+coverage/
+.vercel/
 .env
 .env.*
 !.env.example
-.env.local
-.env.*.local
-.env.vercel
-.vercel/
-**/*.csv
-
-# Dependencies and build output
-node_modules/
-**/node_modules/
-dist/
-**/dist/
-coverage/
-**/coverage/
-.nuxt/
-**/.nuxt/
-.output/
-**/.output/
-.data/
-**/.data/
-*.tsbuildinfo
-
-# Generated Prisma clients
-backend/generated/prisma/
-backend/src/generated/prisma/
-**/generated/prisma/
-
-# Logs and local tooling
 *.log
-npm-debug.log*
 .DS_Store
-.vercel
-.env*
+Thumbs.db
+
+# Local backups and generated structure reports
+*.backup.*
+nexusbank-structure.txt
