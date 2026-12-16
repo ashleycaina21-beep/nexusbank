@@ -137,7 +137,7 @@ export function useGroupWorkspace() {
   // --------------------------------------------------
 
   const requests = useState<GroupWithdrawalRequest[]>(
-    'nexusbank-group-withdrawal-requests',
+    'nexusbank-group-withdrawal-requests-v2',
     () => [
       {
         id: 1,

@@ -199,7 +199,12 @@ function requestApprovalOtp(request: WithdrawalRequest) {
 // --------------------------------------------------
 
 function validateRequest() {
-  if (!group.value || !currentUser.value) {
+  if (!currentUser.value) {
+    notify('Please log in before requesting a withdrawal.', 'error')
+    return false
+  }
+
+  if (!group.value) {
     notify('Please select a valid group.', 'error')
     return false
   }
@@ -838,6 +843,7 @@ function confirmApprovalOtp() {
             type="submit"
             :disabled="
               !group ||
+              !currentUser ||
               !newRequestPolicy ||
               membersCount < 3 ||
               group.status === 'Closed' ||
@@ -849,7 +855,21 @@ function confirmApprovalOtp() {
           </button>
 
           <small
-            v-if="membersCount < 3"
+            v-if="!currentUser"
+            class="warning-hint"
+          >
+            Log in before requesting a group withdrawal.
+          </small>
+
+          <small
+            v-else-if="group && !isGroupMember(group.id, currentUser.id)"
+            class="warning-hint"
+          >
+            You must be a member of this group to request a withdrawal.
+          </small>
+
+          <small
+            v-else-if="membersCount < 3"
             class="warning-hint"
           >
             At least three group members are required.
