@@ -118,7 +118,6 @@ function statusClass(status: string) {
   <div class="admin-page access-page">
     <div class="page-heading">
       <div>
-        <span class="admin-eyebrow">ADMINISTRATION</span>
         <h1>Access Requests</h1>
         <p>Review and manage requests related to user account access.</p>
       </div>
@@ -540,17 +539,17 @@ td small {
 
 .modal-backdrop {
   position: fixed;
-  inset: 0;
+  inset: var(--admin-header-height, 76px) 0 0;
   z-index: 50;
   display: grid;
   place-items: center;
-  padding: 20px;
+  padding: 12px;
   background: #10251e88;
 }
 
 .details-modal {
-  width: min(650px, 100%);
-  max-height: 90vh;
+  width: min(640px, 100%);
+  max-height: calc(100dvh - var(--admin-header-height, 76px) - 24px);
   overflow-y: auto;
   padding: 22px;
   background: #fff;

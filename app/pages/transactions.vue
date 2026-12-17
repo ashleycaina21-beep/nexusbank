@@ -176,7 +176,7 @@ function exportRecord() {
     <section class="transaction-card">
       <div class="card-heading">
         <div>
-          <h2>Transaction History</h2>
+          <h2>My Transactions</h2>
           <p>Review your deposits, withdrawals, and contributions.</p>
         </div>
 
@@ -799,6 +799,8 @@ td {
 
   .card-heading {
     align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
   }
 
   .filters {

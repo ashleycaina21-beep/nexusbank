@@ -5,6 +5,97 @@ import { readFileSync, existsSync } from 'node:fs'
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 const exists = (path) => existsSync(new URL(`../${path}`, import.meta.url))
 
+test('summary cards match the reference sizing without changing font families', () => {
+  const component = read('app/components/dashboard/SummaryCard.vue')
+  assert.match(component, /\.card-label\s*\{[\s\S]*?font-size: 11px;/)
+  assert.match(component, /\.summary-card h2\s*\{[\s\S]*?font-size: 27px;/)
+  assert.match(component, /\.summary-card p\s*\{[\s\S]*?font-size: 10px;/)
+  assert.match(component, /font-family: inherit;/)
+})
+
+test('member and admin container headings use the larger shared type scale', () => {
+  const styles = read('app/assets/css/main.css')
+  assert.match(styles, /\.app-shell \.page-content \.section-heading h2,[\s\S]*?font-size: 19px !important;/)
+  assert.match(styles, /\.app-shell \.page-content \.panel-heading h2,[\s\S]*?\.table-heading h2\s*\{[\s\S]*?font-size: 16px !important;/)
+  assert.match(styles, /\.app-shell \.page-content \.profile-card h2\s*\{\s*font-size: 17px !important;/)
+})
+
+test('admin page titles omit the repeated administration eyebrow', () => {
+  for (const path of [
+    'index.vue',
+    'users.vue',
+    'groups.vue',
+    'transactions.vue',
+    'audit-logs.vue',
+    'issues.vue',
+    'access-requests.vue'
+  ]) {
+    assert.doesNotMatch(read(`app/pages/admin/${path}`), /<(?:span|p)[^>]*>\s*ADMINISTRATION\s*<\/(?:span|p)>/)
+  }
+})
+
+test('admin dashboard limits Recent Users to three records', () => {
+  const dashboard = read('app/pages/admin/index.vue')
+  assert.match(dashboard, /const recentUsers = computed\(\(\) => \[\.\.\.users\.value\]\.slice\(0, 3\)\)/)
+  assert.match(dashboard, /v-for="user in recentUsers"/)
+})
+
+test('group monitoring toolbar omits the redundant results count', () => {
+  const groups = read('app/pages/admin/groups.vue')
+  assert.match(groups, /class="toolbar"[\s\S]*?aria-label="Search groups by name or owner"/)
+  assert.doesNotMatch(groups, /results-count/)
+})
+
+test('admin header avatar opens the administrator profile page', () => {
+  const header = read('app/components/layout/AppHeader.vue')
+  const profilePage = read('app/pages/admin/settings.vue')
+  assert.match(header, /route\.path\.startsWith\('\/admin'\) \? '\/admin\/settings' : '\/profile'/)
+  assert.match(header, /'\/admin\/settings': 'Administrator Profile'/)
+  assert.match(header, /'Open administrator profile'/)
+  assert.match(profilePage, /title: 'Administrator Profile \| NexusBank'/)
+  assert.match(profilePage, /currentUser\?\.email/)
+  assert.doesNotMatch(profilePage, /navigateTo\('\/admin\/users'/)
+})
+
+test('admin search and select controls use one icon with consistent inset chevrons', () => {
+  const styles = read('app/assets/css/main.css')
+  assert.match(styles, /background-position: right 16px center !important;/)
+  assert.match(styles, /\.admin-shell \.page-content \.search-box input\[type="search"\][\s\S]*?background-image: none !important;/)
+  assert.match(styles, /\.app-shell:not\(\.admin-shell\).*?\.member-search input\[type="search"\][\s\S]*?background-image: none !important;/)
+})
+
+test('admin detail modals do not duplicate footer close actions with an X button', () => {
+  for (const path of [
+    'app/pages/admin/groups.vue',
+    'app/pages/admin/users.vue',
+    'app/pages/admin/transactions.vue',
+    'app/pages/admin/index.vue',
+    'app/pages/admin/issues.vue',
+    'app/pages/admin/audit-logs.vue'
+  ]) {
+    assert.doesNotMatch(read(path), /class="modal-close"|class="close-button"|aria-label="Close(?: modal| group details| details)?"/, path)
+  }
+  assert.match(read('app/pages/admin/issues.vue'), />\s*Close\s*<\/AppButton>/)
+  assert.match(read('app/pages/admin/audit-logs.vue'), />\s*Close\s*<\/AppButton>/)
+  assert.match(read('app/pages/admin/access-requests.vue'), /aria-label="Close modal"/)
+})
+
+test('issue and audit details open in dismissible modals instead of persistent detail panels', () => {
+  const issues = read('app/pages/admin/issues.vue')
+  const auditLogs = read('app/pages/admin/audit-logs.vue')
+  const accessRequests = read('app/pages/admin/access-requests.vue')
+  assert.match(issues, /<Teleport to="body">[\s\S]*class="issue-modal"[\s\S]*role="dialog"[\s\S]*aria-modal="true"/)
+  assert.match(issues, /@click\.self="closeIssueDetails"/)
+  assert.match(issues, /function closeIssueDetails\(\)[\s\S]*?selectedIssueId\.value = null/)
+  assert.doesNotMatch(issues, /class="details-card"/)
+  assert.match(auditLogs, /<Teleport to="body">[\s\S]*class="details-modal"[\s\S]*role="dialog"[\s\S]*aria-modal="true"/)
+  assert.match(auditLogs, /@click\.self="closeDetails"/)
+  assert.doesNotMatch(auditLogs, /class="details-card"/)
+  assert.match(accessRequests, /\.modal-backdrop\s*\{[\s\S]*?inset: var\(--admin-header-height, 76px\) 0 0;/)
+  assert.match(accessRequests, /\.details-modal\s*\{[\s\S]*?max-height: calc\(100dvh - var\(--admin-header-height, 76px\) - 24px\);/)
+  assert.match(read('app/assets/css/main.css'), /--admin-modal-header-height: 62px;/)
+})
+
 test('canonical group withdrawal page requires both member and admin approval quorums', () => {
   const page = read('app/pages/groups/withdrawal-requests.vue')
   assert.match(page, /membersCount\.value < 3/)
@@ -386,16 +477,23 @@ test('workspace page headings and group breadcrumbs share the design system', ()
   assert.match(read('app/pages/groups/withdrawal-requests.vue'), /page-heading-actions/)
 })
 
-test('collapsed sidebar previews expanded navigation on desktop hover', () => {
+test('sidebar expands on desktop hover and keeps mobile drawer controls', () => {
   const sidebar = read('app/components/layout/AppSidebar.vue')
   const composable = read('app/composables/useSidebar.ts')
   const defaultLayout = read('app/layouts/default.vue')
   const adminLayout = read('app/layouts/admin.vue')
+  const header = read('app/components/layout/AppHeader.vue')
 
   assert.match(composable, /nexus-sidebar-hover-expanded/)
-  assert.match(sidebar, /@mouseenter="handleSidebarMouseEnter"/)
-  assert.match(sidebar, /@mouseleave="handleSidebarMouseLeave"/)
-  assert.match(sidebar, /matchMedia\('\(hover: hover\) and \(pointer: fine\)'\)/)
+  assert.match(sidebar, /@pointerenter="handleSidebarPointerEnter"/)
+  assert.match(sidebar, /@pointerleave="handleSidebarPointerLeave"/)
+  assert.match(sidebar, /if \(event\.pointerType !== 'mouse' \|\| isMobileOpen\.value\) return/)
+  assert.doesNotMatch(sidebar, /matchMedia\('\(hover: hover\) and \(pointer: fine\)'\)/)
+  assert.match(sidebar, /function handleSidebarPointerLeave\(event: PointerEvent\)[\s\S]*?event\.pointerType === 'mouse'[\s\S]*?isHoverExpanded\.value = false/)
+  assert.match(sidebar, /class="mobile-close"[\s\S]*?@click="closeMobileSidebar"/)
+  assert.match(sidebar, /class="sidebar-overlay"[\s\S]*?@click="closeMobileSidebar"/)
+  assert.match(header, /class="mobile-menu-button"[\s\S]*?@click="toggleMobileSidebar"/)
+  assert.match(sidebar, /transition: width 0\.28s ease, transform 0\.28s ease;/)
   assert.match(defaultLayout, /isCollapsed && !isHoverExpanded/)
   assert.match(adminLayout, /isCollapsed && !isHoverExpanded/)
 })
@@ -610,11 +708,46 @@ test('auth screens stay fixed without footers while landing retains its footer',
 test('dashboard uses Lucide icons and preserves balance divider and period dropdown affordance', () => {
   const dashboard = read('app/pages/dashboard.vue')
   assert.match(dashboard, /from '@lucide\/vue'/)
-  for (const icon of ['Wallet', 'Users', 'Clock3', 'CalendarDays', 'Eye', 'EyeOff']) {
+  for (const icon of ['Wallet', 'Users', 'CalendarDays', 'Eye', 'EyeOff']) {
     assert.match(dashboard, new RegExp(`<${icon}\\b`))
   }
   assert.match(dashboard, /personal-card \.summary-bottom[\s\S]*?border-top: 1px solid/)
   assert.match(dashboard, /background-position: right 11px center/)
+})
+
+test('member dashboard uses four summary columns and compact recent-activity status badges', () => {
+  const dashboard = read('app/pages/dashboard.vue')
+  assert.match(dashboard, /\.summary-grid\s*\{[\s\S]*?grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/)
+  assert.match(dashboard, /\.summary-card\s*\{[\s\S]*?min-height: 184px;/)
+  assert.match(dashboard, /\.activity-row \.status-pill\s*\{\s*justify-self: start;/)
+})
+
+test('dashboard removes only the pending summary card and preserves transaction data', () => {
+  const dashboard = read('app/pages/dashboard.vue')
+  assert.equal([...dashboard.matchAll(/<article class="summary-card\b/g)].length, 4)
+  assert.doesNotMatch(dashboard, /PENDING ACTIVITY|pendingActivityCount|pending-icon/)
+  assert.match(dashboard, /const activities = computed\(\(\) => \{[\s\S]*?const personal = transactions\.value\.map/)
+  assert.match(dashboard, /status: item\.status/)
+  for (const label of ['PERSONAL WALLET', 'PERSONAL SAVINGS', 'GROUP FUNDS', 'GROUP MEMBERS']) {
+    assert.ok(dashboard.includes(label))
+  }
+})
+
+test('dashboard keeps its four summary cards in balanced pairs on all phone widths', () => {
+  const dashboard = read('app/pages/dashboard.vue')
+  assert.match(dashboard, /@media \(max-width: 600px\) \{[\s\S]*?\.summary-grid\s*\{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/)
+  assert.match(dashboard, /@media \(max-width: 380px\) \{\s*\.summary-grid\s*\{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/)
+  assert.doesNotMatch(dashboard, /\.personal-card\s*\{\s*grid-column:\s*1\s*\/\s*-1;/)
+  assert.match(dashboard, /@media \(max-width: 380px\) \{[\s\S]*?\.summary-card\s*\{\s*min-height: 170px;[\s\S]*?padding: 12px;/)
+  assert.match(dashboard, /@media \(max-width: 600px\) \{[\s\S]*?\.dashboard \.summary-grid \.summary-card \.summary-bottom\s*\{[\s\S]*?flex-direction: column;/)
+})
+
+test('transactions card uses a concise title and shared container heading size', () => {
+  const page = read('app/pages/transactions.vue')
+  const styles = read('app/assets/css/main.css')
+  assert.match(page, /<h2>My Transactions<\/h2>/)
+  assert.match(styles, /\.app-shell \.page-content \.card-heading h2,[\s\S]*?font-size: 19px !important;/)
+  assert.match(page, /@media \(max-width: 500px\) \{[\s\S]*?\.card-heading\s*\{[^}]*flex-direction: column;/)
 })
 
 test('my groups page does not render a false empty state beneath existing groups', () => {

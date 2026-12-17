@@ -142,7 +142,6 @@ function actionClass(actionType: string) {
     <!-- PAGE HEADING -->
     <section class="page-heading">
       <div>
-        <span class="admin-eyebrow">ADMINISTRATION</span>
         <h1>Audit Logs</h1>
         <p>
           Trace important activities and administrative actions across NexusBank.
@@ -319,78 +318,83 @@ function actionClass(actionType: string) {
       </div>
     </section>
 
-    <!-- LOG DETAILS -->
-    <section
-      v-if="selectedLog"
-      class="details-card"
-    >
-      <div class="details-top">
-        <div>
-          <span class="details-label">
-            AUDIT RECORD DETAILS
-          </span>
-
-          <h2>{{ selectedLog.action }}</h2>
-          <p>{{ selectedLog.id }}</p>
-        </div>
-
-        <AppButton
-          variant="outline"
-          size="small"
-          :icon-only="true"
-          aria-label="Close details"
-          @click="closeDetails"
+    <Teleport to="body">
+      <div
+        v-if="selectedLog"
+        class="modal-overlay"
+        @click.self="closeDetails"
+      >
+        <section
+          class="details-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="audit-log-detail-title"
         >
-          ×
-        </AppButton>
+          <div class="details-top">
+            <div>
+              <span class="details-label">
+                AUDIT RECORD DETAILS
+              </span>
+
+              <h2 id="audit-log-detail-title">{{ selectedLog.action }}</h2>
+              <p>{{ selectedLog.id }}</p>
+            </div>
+          </div>
+
+          <div class="details-grid">
+            <div class="detail-item">
+              <span>Timestamp</span>
+              <strong>{{ selectedLog.timestamp }}</strong>
+            </div>
+
+            <div class="detail-item">
+              <span>Administrator</span>
+              <strong>{{ selectedLog.administrator }}</strong>
+            </div>
+
+            <div class="detail-item">
+              <span>Action type</span>
+              <strong>{{ selectedLog.actionType }}</strong>
+            </div>
+
+            <div class="detail-item">
+              <span>Module</span>
+              <strong>{{ selectedLog.module }}</strong>
+            </div>
+
+            <div class="detail-item">
+              <span>Related user</span>
+              <strong>
+                {{ selectedLog.relatedUser || 'Not specified' }}
+              </strong>
+            </div>
+
+            <div class="detail-item">
+              <span>Related record</span>
+              <strong>
+                {{ selectedLog.relatedRecord || 'Not specified' }}
+              </strong>
+            </div>
+          </div>
+
+          <div class="description-box">
+            <span>Description</span>
+            <p>{{ selectedLog.description }}</p>
+          </div>
+
+          <div class="immutable-detail">
+            <span>▣</span>
+            This audit record is read-only and cannot be edited or deleted.
+          </div>
+
+          <div class="modal-actions">
+            <AppButton variant="outline" @click="closeDetails">
+              Close
+            </AppButton>
+          </div>
+        </section>
       </div>
-
-      <div class="details-grid">
-        <div class="detail-item">
-          <span>Timestamp</span>
-          <strong>{{ selectedLog.timestamp }}</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>Administrator</span>
-          <strong>{{ selectedLog.administrator }}</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>Action type</span>
-          <strong>{{ selectedLog.actionType }}</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>Module</span>
-          <strong>{{ selectedLog.module }}</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>Related user</span>
-          <strong>
-            {{ selectedLog.relatedUser || 'Not specified' }}
-          </strong>
-        </div>
-
-        <div class="detail-item">
-          <span>Related record</span>
-          <strong>
-            {{ selectedLog.relatedRecord || 'Not specified' }}
-          </strong>
-        </div>
-      </div>
-
-      <div class="description-box">
-        <span>Description</span>
-        <p>{{ selectedLog.description }}</p>
-      </div>
-
-      <div class="immutable-detail">
-        <span>▣</span>
-        This audit record is read-only and cannot be edited or deleted.
-      </div>
-    </section>
+    </Teleport>
 
     <!-- IMMUTABLE NOTICE -->
     <section class="immutable-notice">
@@ -682,18 +686,30 @@ tbody tr:hover {
 }
 
 /* DETAILS */
-.details-card {
-  padding: 20px;
-  margin-bottom: 16px;
+.modal-overlay {
+  position: fixed;
+  z-index: 200;
+  inset: var(--admin-modal-header-height, 76px) 0 0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgba(17, 32, 25, 0.52);
+}
+
+.details-modal {
+  width: min(720px, 100%);
+  max-height: calc(100dvh - var(--admin-modal-header-height, 76px) - 24px);
+  overflow-y: auto;
+  padding: 24px;
   border: 1px solid #dce9e0;
-  border-radius: 11px;
+  border-radius: 14px;
   background: #fff;
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.16);
 }
 
 .details-top {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
   gap: 12px;
   padding-bottom: 16px;
   border-bottom: 1px solid #edf0ed;
@@ -795,6 +811,14 @@ tbody tr:hover {
   color: #8c6b38;
   font-size: 12px;
   line-height: 1.6;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 16px;
+  margin-top: 20px;
+  border-top: 1px solid #edf0ed;
 }
 
 /* RESPONSIVE */

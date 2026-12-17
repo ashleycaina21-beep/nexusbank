@@ -152,7 +152,6 @@ function exportUsers() {
   <div class="users-page">
     <div class="page-heading">
       <div>
-        <span class="admin-eyebrow">ADMINISTRATION</span>
         <h1>User Management</h1>
         <p class="page-description">
           View, search, and manage NexusBank user accounts.
@@ -321,15 +320,6 @@ function exportUsers() {
             <h2>Account Details</h2>
           </div>
 
-          <AppButton
-            variant="outline"
-            size="small"
-            :icon-only="true"
-            aria-label="Close modal"
-            @click="closeModal"
-          >
-            ×
-          </AppButton>
         </div>
 
         <div class="modal-user">

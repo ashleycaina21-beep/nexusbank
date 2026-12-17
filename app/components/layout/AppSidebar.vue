@@ -54,15 +54,15 @@ function requestLogout() {
   showLogoutConfirmation.value = true
 }
 
-function handleSidebarMouseEnter() {
-  if (isMobileOpen.value || typeof window === 'undefined') return
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    isHoverExpanded.value = true
-  }
+function handleSidebarPointerEnter(event: PointerEvent) {
+  if (event.pointerType !== 'mouse' || isMobileOpen.value) return
+  isHoverExpanded.value = true
 }
 
-function handleSidebarMouseLeave() {
-  isHoverExpanded.value = false
+function handleSidebarPointerLeave(event: PointerEvent) {
+  if (event.pointerType === 'mouse') {
+    isHoverExpanded.value = false
+  }
 }
 
 function cancelLogout() {
@@ -123,8 +123,8 @@ const adminNavigation = [
       'is-collapsed': isVisuallyCollapsed,
       'is-mobile-open': isMobileOpen
     }"
-    @mouseenter="handleSidebarMouseEnter"
-    @mouseleave="handleSidebarMouseLeave"
+    @pointerenter="handleSidebarPointerEnter"
+    @pointerleave="handleSidebarPointerLeave"
   >
     <div class="sidebar-brand-row">
       <NuxtLink
