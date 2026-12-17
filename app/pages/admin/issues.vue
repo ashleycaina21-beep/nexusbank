@@ -30,7 +30,7 @@ const {
 const searchQuery = ref('')
 const selectedCategory = ref('All categories')
 const selectedStatus = ref('All statuses')
-const selectedIssueId = ref('#ISS-1042')
+const selectedIssueId = ref<string | null>(null)
 const adminNote = ref('')
 const feedbackMessage = ref('')
 
@@ -72,6 +72,10 @@ function selectIssue(issue: AdminIssue) {
   selectedIssueId.value = issue.id
   adminNote.value = ''
   feedbackMessage.value = ''
+}
+
+function closeIssueDetails() {
+  selectedIssueId.value = null
 }
 
 function addAdminNote() {
@@ -126,7 +130,6 @@ function statusClass(status: IssueStatus) {
   <div class="issues-page">
     <section class="page-heading">
       <div>
-        <p class="eyebrow">ADMINISTRATION</p>
         <h1>Issue Management</h1>
         <p>
           Review reported account, group, and transaction concerns.
@@ -236,135 +239,152 @@ function statusClass(status: IssueStatus) {
       </div>
     </section>
 
-    <section v-if="selectedIssue" class="details-card">
-      <div class="selected-label">
-        SELECTED ISSUE · {{ selectedIssue.id }}
-      </div>
-
-      <div class="details-heading">
-        <div>
-          <h2>{{ selectedIssue.title }}</h2>
-          <p>{{ selectedIssue.description }}</p>
-        </div>
-      </div>
-
-      <div class="issue-information">
-        <div class="info-row">
-          <span>Reported by</span>
-          <strong>{{ selectedIssue.reportedBy }}</strong>
-        </div>
-
-        <div class="info-row">
-          <span>Related record</span>
-          <strong>{{ selectedIssue.relatedRecord }}</strong>
-        </div>
-
-        <div class="info-row">
-          <span>Current status</span>
-          <strong>
-            <span
-              class="status-badge"
-              :class="statusClass(selectedIssue.status)"
-            >
-              <span class="status-dot"></span>
-              {{ selectedIssue.status }}
-            </span>
-          </strong>
-        </div>
-
-        <div class="info-row">
-          <span>Date reported</span>
-          <strong>{{ selectedIssue.date }}</strong>
-        </div>
-      </div>
-
-      <div class="notes-section">
-        <label for="adminNotes">Admin notes</label>
-
-        <textarea
-          id="adminNotes"
-          v-model="adminNote"
-          placeholder="Add a traceable note about your review..."
-          rows="4"
-        ></textarea>
-
-        <AppButton
-          variant="secondary"
-          size="small"
-          @click="addAdminNote"
+    <Teleport to="body">
+      <div
+        v-if="selectedIssue"
+        class="modal-overlay"
+        @click.self="closeIssueDetails"
+      >
+        <section
+          class="issue-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="issue-modal-title"
         >
-          Add Note
-        </AppButton>
+          <div class="selected-label">
+            SELECTED ISSUE · {{ selectedIssue.id }}
+          </div>
 
-        <div
-          v-if="selectedIssue.notes.length"
-          class="notes-history"
-        >
-          <h3>Previous administrator notes</h3>
-
-          <div
-            v-for="(note, index) in selectedIssue.notes"
-            :key="index"
-            class="note-item"
-          >
-            <span class="note-avatar">AD</span>
-
+          <div class="details-heading">
             <div>
-              <strong>Admin Demo</strong>
-              <p>{{ note }}</p>
+              <h2 id="issue-modal-title">{{ selectedIssue.title }}</h2>
+              <p>{{ selectedIssue.description }}</p>
             </div>
           </div>
-        </div>
+
+          <div class="issue-information">
+            <div class="info-row">
+              <span>Reported by</span>
+              <strong>{{ selectedIssue.reportedBy }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Related record</span>
+              <strong>{{ selectedIssue.relatedRecord }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Current status</span>
+              <strong>
+                <span
+                  class="status-badge"
+                  :class="statusClass(selectedIssue.status)"
+                >
+                  <span class="status-dot"></span>
+                  {{ selectedIssue.status }}
+                </span>
+              </strong>
+            </div>
+
+            <div class="info-row">
+              <span>Date reported</span>
+              <strong>{{ selectedIssue.date }}</strong>
+            </div>
+          </div>
+
+          <div class="notes-section">
+            <label for="adminNotes">Admin notes</label>
+
+            <textarea
+              id="adminNotes"
+              v-model="adminNote"
+              placeholder="Add a traceable note about your review..."
+              rows="4"
+            ></textarea>
+
+            <AppButton
+              variant="secondary"
+              size="small"
+              @click="addAdminNote"
+            >
+              Add Note
+            </AppButton>
+
+            <div
+              v-if="selectedIssue.notes.length"
+              class="notes-history"
+            >
+              <h3>Previous administrator notes</h3>
+
+              <div
+                v-for="(note, index) in selectedIssue.notes"
+                :key="index"
+                class="note-item"
+              >
+                <span class="note-avatar">AD</span>
+
+                <div>
+                  <strong>Admin Demo</strong>
+                  <p>{{ note }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p
+            v-if="feedbackMessage"
+            class="feedback-message"
+            role="status"
+          >
+            {{ feedbackMessage }}
+          </p>
+
+          <div class="details-actions">
+            <AppButton
+              v-if="selectedIssue.status === 'Open'"
+              variant="outline"
+              size="small"
+              @click="updateIssueStatus('In Review')"
+            >
+              Mark In Review
+            </AppButton>
+
+            <AppButton
+              v-if="selectedIssue.status === 'In Review'"
+              variant="outline"
+              size="small"
+              @click="updateIssueStatus('Open')"
+            >
+              Return to Open
+            </AppButton>
+
+            <AppButton
+              v-if="selectedIssue.status !== 'Resolved'"
+              variant="primary"
+              size="small"
+              @click="updateIssueStatus('Resolved')"
+            >
+              Resolve Issue
+            </AppButton>
+
+            <span
+              v-else
+              class="resolved-message"
+            >
+              ✓ This issue has been resolved.
+            </span>
+
+            <AppButton
+              variant="outline"
+              size="small"
+              @click="closeIssueDetails"
+            >
+              Close
+            </AppButton>
+          </div>
+        </section>
       </div>
-
-      <p
-        v-if="feedbackMessage"
-        class="feedback-message"
-        role="status"
-      >
-        {{ feedbackMessage }}
-      </p>
-
-      <div class="details-actions">
-        <AppButton
-          v-if="selectedIssue.status === 'Open'"
-          variant="outline"
-          size="small"
-          @click="updateIssueStatus('In Review')"
-        >
-          Mark In Review
-        </AppButton>
-
-        <AppButton
-          v-if="selectedIssue.status === 'In Review'"
-          variant="outline"
-          size="small"
-          @click="updateIssueStatus('Open')"
-        >
-          Return to Open
-        </AppButton>
-
-        <AppButton
-          v-if="selectedIssue.status !== 'Resolved'"
-          variant="primary"
-          size="small"
-          @click="updateIssueStatus('Resolved')"
-        >
-          Resolve Issue
-        </AppButton>
-
-        <span
-          v-else
-          class="resolved-message"
-        >
-          ✓ This issue has been resolved.
-        </span>
-      </div>
-    </section>
-
-    <section v-else class="details-card empty-details">
-      <p>Select an issue from the table to view its details.</p>
-    </section>
+    </Teleport>
 
     <div class="notice">
       <span class="notice-icon">ⓘ</span>
@@ -566,9 +586,21 @@ tbody tr.selected-row {
   color: #247a4c;
 }
 
-.details-card {
-  padding: 19px;
-  margin-bottom: 13px;
+.modal-overlay {
+  position: fixed;
+  z-index: 200;
+  inset: var(--admin-modal-header-height, 76px) 0 0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgba(17, 32, 25, 0.52);
+}
+
+.issue-modal {
+  width: min(720px, 100%);
+  max-height: calc(100dvh - var(--admin-modal-header-height, 76px) - 24px);
+  overflow-y: auto;
+  padding: 22px;
   border: 1px solid #e4eae6;
   border-radius: 11px;
   background: #fff;
@@ -728,11 +760,6 @@ tbody tr.selected-row {
   margin: 10px 0 0;
   color: #287d67;
   font-size: 11px;
-}
-
-.empty-details {
-  color: #829087;
-  font-size: 12px;
 }
 
 .notice {

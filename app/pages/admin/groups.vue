@@ -70,7 +70,6 @@ function closeDetails() {
     <!-- PAGE HEADING -->
     <section class="page-heading">
       <div>
-        <span class="admin-eyebrow">ADMINISTRATION</span>
         <h1>Group Monitoring</h1>
         <p>Monitor registered groups and their operational status.</p>
       </div>
@@ -126,11 +125,6 @@ function closeDetails() {
         <option value="Active">Active</option>
         <option value="Closed">Closed</option>
       </select>
-
-      <span class="results-count">
-        {{ filteredGroups.length }}
-        {{ filteredGroups.length === 1 ? 'group' : 'groups' }}
-      </span>
 
     </section>
 
@@ -271,15 +265,6 @@ function closeDetails() {
               <p>Group monitoring details</p>
             </div>
 
-            <AppButton
-              variant="outline"
-              size="small"
-              :icon-only="true"
-              aria-label="Close group details"
-              @click="closeDetails"
-            >
-              ×
-            </AppButton>
           </div>
 
           <!-- GROUP STATUS -->
@@ -463,12 +448,6 @@ function closeDetails() {
 .status-filter:focus {
   border-color: #438d75;
   box-shadow: 0 0 0 3px rgba(67, 141, 117, 0.10);
-}
-
-.results-count {
-  margin-left: auto;
-  color: #78877f;
-  font-size: 12px;
 }
 
 /* TABLE CARD */
@@ -792,10 +771,6 @@ tbody tr:hover:not(:last-child) {
 
   .status-filter {
     flex: 1;
-  }
-
-  .results-count {
-    margin-left: 0;
   }
 
   .table-heading {

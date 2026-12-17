@@ -4,7 +4,6 @@ import { computed, ref } from 'vue'
 import {
   Wallet,
   Users,
-  Clock3,
   CalendarDays,
   Eye,
   EyeOff
@@ -53,10 +52,6 @@ const totalGroupFunds = computed(() =>
 
 const totalMembers = computed(() =>
   groups.value.reduce((total, group) => total + group.members, 0)
-)
-
-const pendingActivityCount = computed(() =>
-  transactions.value.filter(item => item.status === 'Pending').length
 )
 
 const activities = computed(() => {
@@ -316,24 +311,6 @@ const chartWithdrawalTotal = computed(() =>
         <div class="summary-bottom">
           <span>Across {{ groups.length }} groups</span>
           <NuxtLink to="/groups">Manage groups <span>→</span></NuxtLink>
-        </div>
-      </article>
-
-      <article class="summary-card">
-        <div class="summary-top">
-          <span class="summary-icon pending-icon"><Clock3 :size="19" :stroke-width="1.9" aria-hidden="true" /></span>
-          <span class="summary-label">PENDING ACTIVITY</span>
-          <span class="metric-index">03</span>
-        </div>
-
-        <span class="metric-caption">Personal transactions awaiting action</span>
-        <strong class="main-metric">{{ pendingActivityCount }}</strong>
-
-        <div class="summary-bottom">
-          <span>
-            {{ pendingActivityCount ? 'Needs your attention' : 'You are all caught up' }}
-          </span>
-          <NuxtLink to="/transactions">Review activity <span>→</span></NuxtLink>
         </div>
       </article>
 
@@ -772,7 +749,7 @@ const chartWithdrawalTotal = computed(() =>
 
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 15px;
   margin-bottom: 36px;
 }
@@ -827,10 +804,7 @@ const chartWithdrawalTotal = computed(() =>
   color: #6879ad;
 }
 
-.pending-icon {
-  background: #fff3df;
-  color: #a8752c;
-}
+
 
 .summary-label {
   flex: 1;
@@ -1447,6 +1421,10 @@ const chartWithdrawalTotal = computed(() =>
   border-top: 1px solid #edf1ed;
 }
 
+.activity-row .status-pill {
+  justify-self: start;
+}
+
 .activity-description {
   display: flex;
   min-width: 0;
@@ -1591,10 +1569,6 @@ const chartWithdrawalTotal = computed(() =>
     display: none;
   }
 
-  .activity-row .status-pill {
-    justify-self: start;
-  }
-
   .activity-amount {
     grid-column: 2;
     grid-row: 1;
@@ -1637,17 +1611,48 @@ const chartWithdrawalTotal = computed(() =>
     gap: 10px;
   }
 
-  .personal-card {
-    grid-column: 1 / -1;
-  }
-
   .summary-card {
     min-height: 165px;
     padding: 15px;
   }
 
-  .main-metric {
-    font-size: 21px;
+  .summary-top {
+    gap: 6px;
+  }
+
+  .summary-icon {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+
+  .visibility-button {
+    width: 28px;
+    height: 28px;
+  }
+
+  .dashboard .summary-grid .summary-card .summary-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 9px !important;
+    line-height: 1.2;
+    letter-spacing: .45px;
+  }
+
+  .dashboard .summary-grid .summary-card .metric-caption {
+    font-size: 11px !important;
+    line-height: 1.35;
+  }
+
+  .dashboard .summary-grid .summary-card .main-metric {
+    font-size: clamp(17px, 4.6vw, 21px) !important;
+  }
+
+  .dashboard .summary-grid .summary-card .summary-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 10px !important;
   }
 
   .group-grid {
@@ -1744,11 +1749,37 @@ const chartWithdrawalTotal = computed(() =>
 
 @media (max-width: 380px) {
   .summary-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .summary-card {
-    min-height: 150px;
+    min-height: 170px;
+    padding: 12px;
+  }
+
+  .summary-top {
+    gap: 4px;
+  }
+
+  .summary-icon {
+    width: 26px;
+    height: 26px;
+    flex-basis: 26px;
+  }
+
+  .visibility-button {
+    width: 22px;
+    height: 22px;
+  }
+
+  .dashboard .summary-grid .summary-card .summary-label {
+    font-size: 8px !important;
+    letter-spacing: .4px;
+  }
+
+  .summary-bottom a {
+    white-space: normal;
   }
 
   .welcome-panel h1 {

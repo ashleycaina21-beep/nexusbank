@@ -13,7 +13,7 @@ const { toggleMobileSidebar } = useSidebar()
 const toast = useToast()
 
 const profileDestination = computed(() => route.path.startsWith('/admin') ? '/admin/settings' : '/profile')
-const profileLabel = computed(() => route.path.startsWith('/admin') ? 'Administrator user management' : 'My Profile')
+const profileLabel = computed(() => route.path.startsWith('/admin') ? 'Open administrator profile' : 'Open profile')
 
 const isScrolled = ref(false)
 const notificationToastActive = ref(false)
@@ -58,6 +58,7 @@ const pageTitle = computed(() => {
     '/groups/withdrawal-requests': 'Withdrawal Requests',
     '/profile': 'My Profile',
     '/admin': 'Administration',
+    '/admin/settings': 'Administrator Profile',
     '/admin/users': 'User Management',
     '/admin/groups': 'Group Monitoring',
     '/admin/transactions': 'Transaction Monitoring',

@@ -72,15 +72,15 @@ const { isCollapsed, isHoverExpanded } = useSidebar()
 .admin-shell .page-content .summary-grid .summary-card h2 {
   color: #19352e;
   font-family: var(--font-primary) !important;
-  font-size: 32px !important;
+  font-size: 27px !important;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   letter-spacing: -0.5px;
-  line-height: 1.1;
+  line-height: 1.25;
 }
 
 .admin-shell .page-content .summary-grid .summary-card p {
-  font-size: 13px;
+  font-size: 10px;
   line-height: 1.4;
 }
 
@@ -111,7 +111,7 @@ const { isCollapsed, isHoverExpanded } = useSidebar()
 
 @media (max-width: 600px) {
   .admin-shell .page-content .summary-grid .summary-card h2 {
-    font-size: 26px !important;
+    font-size: 23px !important;
   }
 }
 

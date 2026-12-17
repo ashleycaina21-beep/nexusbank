@@ -47,7 +47,7 @@ const selectedUser = ref<AdminUser | null>(null)
 const feedbackMessage = ref('')
 const feedbackType = ref<'success' | 'error'>('success')
 
-const recentUsers = computed(() => [...users.value].slice(0, 5))
+const recentUsers = computed(() => [...users.value].slice(0, 3))
 const recentIssues = computed(() => [...issues.value].slice(0, 4))
 const recentTransactions = computed(() => [...transactions.value].slice(0, 5))
 
@@ -135,7 +135,6 @@ function clearFeedback() {
   <div class="admin-dashboard">
     <div class="page-heading">
       <div>
-        <span class="admin-eyebrow">ADMINISTRATION</span>
         <h1>Dashboard</h1>
         <p class="page-description">
           Overview of NexusBank accounts, groups, transactions, and reported issues.
@@ -394,15 +393,6 @@ function clearFeedback() {
             <h2>Account Details</h2>
           </div>
 
-          <AppButton
-            variant="outline"
-            size="small"
-            :icon-only="true"
-            aria-label="Close"
-            @click="closeUserModal"
-          >
-            ×
-          </AppButton>
         </div>
 
         <div class="modal-user">

@@ -112,26 +112,21 @@ const iconComponent = computed(() => {
 
 .card-label {
   color: #718078;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
 }
 
 .summary-card h2 {
-  margin: 16px 0 6px;
+  margin: 17px 0 5px;
   color: #19352e;
-  font-size: 32px;
+  font-size: 27px;
   font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.5px;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
 }
 
 .summary-card p {
   margin: 0;
   color: #98a39c;
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 10px;
 }
 
 @media (max-width: 600px) {
@@ -140,7 +135,7 @@ const iconComponent = computed(() => {
   }
 
   .summary-card h2 {
-    font-size: 26px;
+    font-size: 23px;
   }
 }
 </style>

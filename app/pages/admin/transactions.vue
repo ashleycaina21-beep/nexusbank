@@ -78,7 +78,6 @@ function closeDetails() {
     <!-- PAGE HEADING -->
     <section class="page-heading">
       <div>
-        <span class="admin-eyebrow">ADMINISTRATION</span>
         <h1>Transactions</h1>
         <p class="page-description">
           Monitor and review transaction records across NexusBank.
@@ -283,15 +282,6 @@ function closeDetails() {
             </h2>
           </div>
 
-          <AppButton
-            variant="outline"
-            size="small"
-            :icon-only="true"
-            aria-label="Close modal"
-            @click="closeDetails"
-          >
-            ×
-          </AppButton>
         </div>
 
         <div class="transaction-reference">
